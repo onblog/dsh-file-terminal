@@ -10,6 +10,8 @@
 
 `dsh-file-terminal` on npm · DSH `>=0.2.0-rc.2 <0.3.0` · macOS / Linux / Windows · AGPL-3.0-only
 
+<img src="https://raw.githubusercontent.com/onblog/dsh-file-terminal/main/docs/images/workbench-en.png" alt="FileTerminal workbench: a file manager above an integrated terminal" width="900">
+
 </div>
 
 ---

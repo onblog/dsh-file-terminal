@@ -10,6 +10,8 @@
 
 `dsh-file-terminal` · DSH `>=0.2.0-rc.2 <0.3.0` · macOS / Linux / Windows · AGPL-3.0-only
 
+<img src="https://raw.githubusercontent.com/onblog/dsh-file-terminal/main/docs/images/workbench-zh.png" alt="FileTerminal 文件与终端：上方文件管理、下方终端" width="900">
+
 </div>
 
 ---
