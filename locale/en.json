@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "dsh-file-terminal",
+    "description": "Browse and edit files in your home directory, upload by drag and drop, keep a shell open, and share read-only links — all in one sidebar panel.",
+    "detail": "detail/DETAIL.md"
+  }
+}

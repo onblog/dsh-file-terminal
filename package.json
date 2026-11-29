@@ -1,0 +1,100 @@
+{
+  "name": "dsh-file-terminal",
+  "version": "1.0.0",
+  "description": "File manager, terminal and read-only file links for DeepSeek Harness.",
+  "license": "AGPL-3.0-only",
+  "author": {
+    "name": "Martin",
+    "email": "onblog@users.noreply.github.com",
+    "url": "https://github.com/onblog"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "bin": {
+    "dsh-file-terminal": "lib/cli.js"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "displayName": "dsh-file-terminal 文件与终端",
+    "description": "用户目录文件管理、内置终端与只读文件链接",
+    "homepage": "https://github.com/onblog/dsh-file-terminal",
+    "repository": "https://github.com/onblog/dsh-file-terminal",
+    "engines": {
+      "dsh": ">=0.2.0-rc.2 <0.3.0"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ]
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ],
+      "platform": "web"
+    }
+  },
+  "dependencies": {
+    "@highlightjs/cdn-assets": "11.11.1",
+    "@xterm/addon-fit": "0.10.0",
+    "@xterm/xterm": "5.5.0",
+    "adm-zip": "^0.6.1",
+    "tar": "^7.5.24",
+    "ws": "^8.18.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "verify": "node scripts/verify.mjs",
+    "check": "npm test && npm run verify",
+    "prepublishOnly": "npm run check"
+  },
+  "files": [
+    "lib",
+    "public",
+    "locale",
+    "detail",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "file-manager",
+    "terminal",
+    "xterm",
+    "cross-platform",
+    "file-sharing"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.0-rc.2 <0.3.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onblog/dsh-file-terminal.git"
+  },
+  "homepage": "https://github.com/onblog/dsh-file-terminal",
+  "bugs": {
+    "url": "https://github.com/onblog/dsh-file-terminal/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

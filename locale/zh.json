@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "dsh-file-terminal 文件与终端",
+    "description": "用户目录文件管理、拖拽上传、内置终端与只读文件链接：侧栏一栏搞定浏览、编辑、shell 和分享。",
+    "detail": "detail/DETAIL.zh.md"
+  }
+}

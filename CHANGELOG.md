@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-11-29
+
+First public release.
+
+### Added
+
+- Home-directory workbench: folder tree, breadcrumbs, back/forward, in-folder search, hidden-file toggle, grid and list views, resizable sidebar, remembered last folder.
+- File operations: new folder, rename, delete with an in-app confirmation dialog, drag-and-drop multi-file upload (20 MB per file, no overwrite), UTF-8 text view/edit (2 MB) with mtime conflict checks and atomic writes.
+- Read-only image preview for png / jpg / jpeg / gif / webp / bmp / ico / svg / avif.
+- Archive extraction for zip, tar, tar.gz / tgz and single-file gz, with path, symlink, entry-count and size limits and cleanup on failure.
+- Built-in terminal: xterm.js over the host `subprocess` PTY service, multiple tabs, clear, expand/fold and draggable height. No native module is built at install time.
+- Workbench persistence across sidebar panel switches: the mounted page and terminal session stay alive instead of reloading.
+- Read-only file links through `dsh-file-terminal share` and the **Link** action, with `HEAD`, single-range `Range`, sensitive-name checks and a sandbox CSP.
+- Host integration: CLI path, home directory and public base URL registered in the shell environment and system prompt; panel and pages follow the host language.
+- Cross-platform support for macOS, Linux and Windows, including Windows reserved names and NTFS alternate data streams.
+- Host compatibility widened to DSH 0.2.0-rc.2 through the 0.2.x prerelease lines; verified on 0.2.0-rc.2, 0.2.1-rc.5 and 0.2.2-rc.5.
+- Engineering: `node --test` unit tests, `npm run verify` pre-publish checks, and a three-OS CI matrix.
+
+### Notes
+
+- Share links are login-free by design; use them on trusted networks or behind an authenticated proxy.
+- Licensed under `AGPL-3.0-only`, with a separate commercial license available.

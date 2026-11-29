@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文件 · dsh-file-terminal</title>
+<link id="highlight-light" rel="stylesheet" href="/dsh-file-terminal/assets/highlight-light.css">
+<link id="highlight-dark" rel="stylesheet" href="/dsh-file-terminal/assets/highlight-dark.css" disabled>
+<style>
+:root {
+  color-scheme: light;
+  --app: #f5f5f5;
+  --panel: #fff;
+  --bar: #fafafa;
+  --hover: #e9e9e9;
+  --text: #27282b;
+  --muted: #898b90;
+  --line: #e6e6e8;
+  --selected: #e6efff;
+  --blue: #3275d5;
+  --nav-width: 220px;
+  font: 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --app: #1c1c1c;
+  --panel: #222223;
+  --bar: #252526;
+  --hover: #323233;
+  --text: #ececee;
+  --muted: #8f9096;
+  --line: #353536;
+  --selected: #273b57;
+  --blue: #6ba6f8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100dvh; min-height: 0; overflow: hidden; background: var(--panel); color: var(--text); }
+button, input, select { color: inherit; font: inherit; }
+button { border: 0; border-radius: 6px; background: none; cursor: pointer; }
+button:hover { background: var(--hover); }
+button:disabled { opacity: .3; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+svg.i { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.workspace { display: flex; height: 100%; min-height: 0; flex-direction: column; background: var(--panel); }
+.page-head { height: 68px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 28px; border-bottom: 1px solid var(--line); }
+.page-head h1 { margin: 0; font-size: 17px; font-weight: 600; }
+.page-head .sub { margin-left: 4px; color: var(--muted); font-size: 11px; }
+.head-spacer { flex: 1; }
+.finder { display: grid; grid-template-columns: minmax(180px, var(--nav-width)) 5px minmax(0, 1fr); flex: 1; min-height: 0; }
+.places { display: flex; min-width: 0; flex-direction: column; overflow: hidden; padding: 24px 10px 0; border-right: 1px solid var(--line); background: var(--bar); }
+.places-label { margin: 0 13px 14px; color: var(--muted); font-size: 10px; }
+#returnHome { display: flex; align-items: center; gap: 6px; margin: 0 4px 14px; padding: 6px 8px; color: var(--blue); font-size: 11px; text-align: left; }
+#returnHome .i { width: 14px; height: 14px; }
+#directoryTree { min-height: 0; overflow: auto; padding-bottom: 16px; }
+.tree-row { display: flex; min-width: 0; height: 34px; align-items: center; margin: 2px 0; border-radius: 6px; }
+.tree-row.current { background: var(--hover); }
+.tree-row.current .tree-link { font-weight: 550; }
+.tree-row.current .tree-link > .i { color: var(--blue); }
+.tree-toggle { display: grid; width: 20px; height: 26px; flex: none; place-items: center; padding: 0; color: var(--muted); }
+.tree-toggle .i { width: 12px; height: 12px; transition: transform .12s; }
+.tree-toggle[aria-expanded="true"] .i { transform: rotate(90deg); }
+.tree-toggle.empty-toggle { visibility: hidden; }
+.tree-link { display: flex; min-width: 0; flex: 1; align-items: center; justify-content: flex-start; gap: 8px; overflow: hidden; padding: 6px 5px 6px 1px; font-size: 11px; text-align: left; white-space: nowrap; }
+.tree-link > .i { width: 16px; height: 16px; color: var(--muted); }
+.tree-link span { overflow: hidden; text-overflow: ellipsis; }
+.tree-link small { padding-right: 7px; color: var(--muted); font-size: 10px; }
+.tree-more { display: grid; width: 23px; height: 26px; flex: none; place-items: center; padding: 0; color: var(--muted); opacity: 0; }
+.tree-row:hover .tree-more, .tree-more:focus-visible { opacity: 1; }
+.tree-more .i { width: 14px; height: 14px; }
+.home-location { display: flex; flex: none; align-items: center; gap: 9px; margin-top: auto; padding: 15px 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.home-location > .i { width: 16px; height: 16px; }
+.home-location small { display: block; margin-top: 5px; font-size: 9px; }
+.sidebar-resize { position: relative; z-index: 1; cursor: col-resize; touch-action: none; }
+.sidebar-resize::after { position: absolute; inset: 0 1px; content: ""; }
+.sidebar-resize:hover { background: var(--selected); }
+.file-area { display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; }
+.toolbar { display: flex; height: 66px; flex: none; align-items: center; gap: 7px; padding: 0 24px; }
+.icon-btn { display: inline-grid; width: 32px; height: 32px; flex: none; place-items: center; padding: 0; color: var(--text); }
+.icon-btn .i { width: 19px; height: 19px; }
+.selection-actions { display: flex; height: 42px; flex: none; align-items: center; gap: 5px; padding: 0 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.selection-actions button { padding: 6px 9px; font-size: 11px; }
+.selection-actions #remove { color: #c84b51; }
+.file-link { display: block; overflow-wrap: anywhere; color: var(--blue); font: 12px/1.8 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.file-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+.toolbar-title { max-width: min(36vw, 360px); overflow: hidden; margin-left: 8px; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.divider-v { width: 1px; height: 19px; flex: none; margin: 0 8px; background: var(--line); }
+.view-switch { display: flex; flex: none; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 7px; background: var(--app); }
+.view-switch button { display: grid; width: 29px; height: 27px; place-items: center; border-radius: 4px; color: var(--muted); }
+.view-switch button.active { background: var(--panel); box-shadow: 0 1px 3px #0001; color: var(--text); }
+.view-switch .i { width: 16px; height: 16px; }
+.search { display: flex; width: min(220px, 22vw); min-width: 130px; height: 34px; align-items: center; gap: 7px; margin-left: 4px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); }
+.search .i { width: 15px; height: 15px; }
+.search input { width: 100%; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); font-size: 11px; }
+.search kbd { flex: none; padding: 0 3px; border: 1px solid var(--line); border-radius: 3px; font-family: inherit; font-size: 10px; }
+.file-heading { display: flex; min-height: 39px; align-items: center; gap: 8px; padding: 0 28px 10px; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, monospace; }
+.open-hint { margin-left: auto; font: 10px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+.focus-current { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; color: var(--blue); font: 10px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+.focus-current .i { width: 13px; height: 13px; }
+.list-head { display: none; flex: none; grid-template-columns: minmax(160px, 1fr) 150px 110px 80px; gap: 8px; margin: 0 22px; padding: 9px 37px 10px 72px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+.file-area.list-mode .list-head { display: grid; }
+.files-scroll { flex: 1; min-height: 0; overflow: auto; padding: 8px 22px 22px; }
+.files-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); align-content: start; gap: 15px 7px; }
+.file { position: relative; min-width: 0; padding: 13px 6px 10px; border-radius: 8px; outline: none; cursor: default; text-align: center; user-select: none; }
+.file:hover { background: var(--bar); }
+.file.selected { background: var(--selected); }
+.file.hidden-file { opacity: .65; }
+.file.hidden-file.selected { opacity: 1; }
+.file-visual { display: flex; height: 69px; align-items: center; justify-content: center; margin-bottom: 7px; }
+.folder-art { width: 70px; height: 57px; overflow: visible; filter: drop-shadow(0 2px 1px #0000000e); }
+.doc-art { position: relative; display: flex; width: 46px; height: 58px; align-items: center; justify-content: center; border: 1px solid #d3d6dc; border-radius: 5px; background: #fff; box-shadow: 0 2px 3px #00000008; color: #8d959f; font: 600 17px ui-monospace, SFMono-Regular, monospace; }
+.doc-art::before { position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-radius: 0 0 0 2px; background: #e3e6eb; clip-path: polygon(0 0, 100% 100%, 0 100%); content: ""; }
+.doc-art::after { position: absolute; bottom: 8px; left: 9px; width: 26px; height: 3px; border-top: 1px solid #e2e5e9; border-bottom: 1px solid #e2e5e9; content: ""; }
+.doc-art.md { color: #658cbb; }
+.doc-art.code { color: #bc9c44; }
+.doc-art.json, .doc-art.data { color: #258d6b; }
+.doc-art.image { color: #bc5996; }
+.doc-art.pdf { color: #c84b51; }
+.doc-art.archive { color: #bc7925; }
+.file-name { display: block; max-width: 116px; overflow-wrap: anywhere; margin: auto; font-size: 11px; font-weight: 450; line-height: 18px; }
+.file-meta { color: var(--muted); font-size: 10px; line-height: 19px; }
+.file.selected .file-name { color: var(--blue); font-weight: 550; }
+.files-list { display: block; padding: 0 1px; }
+.files-list .file { display: grid; min-height: 42px; grid-template-columns: 34px minmax(120px, 1fr) 150px 110px 80px; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 5px; text-align: left; }
+.files-list .file:nth-child(even) { background: var(--bar); }
+.files-list .file.selected { background: var(--selected); }
+.files-list .file-visual { width: 26px; height: 28px; margin: 0; }
+.files-list .folder-art { width: 25px; height: 22px; }
+.files-list .doc-art { width: 19px; height: 24px; border-radius: 2px; font-size: 8px; }
+.files-list .doc-art::before { width: 5px; height: 5px; }
+.files-list .doc-art::after { display: none; }
+.files-list .file-name { max-width: none; margin: 0; font-size: 12px; }
+.list-date, .list-kind, .list-size { display: none; color: var(--muted); font-size: 11px; }
+.files-list .list-date, .files-list .list-kind, .files-list .list-size { display: block; }
+.files-list .file-meta { display: none; }
+.crumbbar { display: flex; height: 37px; flex: none; align-items: center; gap: 9px; padding: 0 26px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+.crumbbar > .i { width: 13px; height: 13px; }
+#breadcrumbs { display: flex; min-width: 0; align-items: center; gap: 7px; overflow: auto; white-space: nowrap; }
+#breadcrumbs .i { width: 11px; height: 11px; flex: none; }
+#breadcrumbs button { padding: 3px 2px; font-size: 10px; }
+#breadcrumbs button[aria-current="location"] { color: var(--text); }
+.crumb-overflow { position: relative; }
+.crumb-overflow summary { cursor: pointer; list-style: none; }
+.crumb-overflow summary::-webkit-details-marker { display: none; }
+.crumb-menu { position: absolute; z-index: 3; bottom: 20px; left: 0; display: grid; max-height: 240px; overflow: auto; padding: 5px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); box-shadow: 0 8px 30px #0002; }
+.crumb-menu button { text-align: left; }
+.count { margin-left: auto; flex: none; white-space: nowrap; }
+.empty { grid-column: 1 / -1; padding: 70px 20px; color: var(--muted); text-align: center; }
+.empty .i { display: block; width: 28px; height: 28px; margin: 0 auto 12px; }
+.toast { position: fixed; z-index: 10; bottom: 26px; left: 50%; max-width: 90vw; padding: 10px 17px; transform: translateX(-50%); border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: 0 16px 70px #0002; font-size: 12px; }
+.toast[hidden], [hidden] { display: none !important; }
+.modal-bg { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 16px; background: #0006; }
+.modal { display: flex; width: min(760px, 96vw); max-height: 90vh; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 12px 50px #0004; }
+.mac-titlebar { display: flex; height: 44px; flex: none; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--bar); user-select: none; }
+.mac-controls { display: flex; gap: 7px; }
+.mac-controls i { display: block; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0002; }
+.mac-controls i:nth-child(1) { background: #ff5f57; }
+.mac-controls i:nth-child(2) { background: #febc2e; }
+.mac-controls i:nth-child(3) { background: #28c840; }
+.mac-title { overflow: hidden; font-size: 12px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.mac-titlebar .head-spacer { flex: 1; }
+.modal-body { overflow: auto; padding: 16px; }
+.modal-body input, .modal-body textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); }
+.modal-body textarea { height: min(58vh, 520px); resize: vertical; font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 2; }
+.modal-text { margin: 0; font-size: 12px; line-height: 1.75; }
+.drop-zone { display: flex; min-height: 190px; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 24px; border: 1.5px dashed var(--line); border-radius: 9px; color: var(--muted); text-align: center; }
+.drop-zone.is-over { border-color: var(--blue); background: var(--selected); color: var(--text); }
+.drop-zone .i { width: 30px; height: 30px; }
+.drop-zone strong { color: var(--text); font-size: 13px; font-weight: 550; }
+.drop-zone span { font-size: 11px; line-height: 1.6; }
+.modal-image { display: block; margin: 0 auto; max-width: 100%; max-height: 66vh; border-radius: 6px; background: var(--bar); }
+.file-modal .modal-image { max-height: none; }
+.modal-code { min-height: 160px; max-height: 65vh; overflow: auto; margin: 0; padding: 16px 20px; background: var(--bar); font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 2; }
+.modal-code code.hljs { display: block; padding: 0; background: transparent; }
+.modal-status { padding: 7px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+.modal footer { display: flex; justify-content: flex-end; gap: 7px; margin: 0; padding: 11px 14px; border-top: 1px solid var(--line); }
+.modal footer button { padding: 7px 12px; border: 1px solid var(--line); }
+.modal footer .primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+.modal footer .danger { border-color: #d9534f; background: #d9534f; color: #fff; }
+.file-area.is-drop { position: relative; }
+.file-area.is-drop:after { content: ''; position: absolute; z-index: 5; inset: 6px; border: 2px dashed var(--blue); border-radius: 8px; background: color-mix(in srgb, var(--selected) 55%, transparent); pointer-events: none; }
+.modal.file-modal { position: fixed; resize: both; min-width: min(360px, calc(100vw - 32px)); min-height: min(240px, calc(100dvh - 32px)); }
+.file-modal .mac-titlebar { cursor: move; touch-action: none; }
+.file-modal .modal-body { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+.file-modal .modal-code { min-height: 0; max-height: none; flex: 1; }
+.file-modal textarea { min-height: 0; flex: 1; resize: none; }
+.file-modal .modal-status, .file-modal footer { flex: none; }
+@media (max-width: 1120px) {
+  .page-head { padding: 0 20px; }
+  .finder { grid-template-columns: minmax(160px, var(--nav-width)) 5px minmax(0, 1fr); }
+  .toolbar { padding: 0 16px; }
+  .files-list .file { grid-template-columns: 28px minmax(100px, 1fr) 125px 66px 70px; }
+  .list-head { grid-template-columns: minmax(130px, 1fr) 125px 66px 70px; padding-left: 60px; }
+}
+@media (max-width: 820px) {
+  .page-head { height: 58px; padding: 0 16px; }
+  .page-head .sub, .open-hint { display: none; }
+  .places { padding-right: 6px; padding-left: 6px; }
+  .tree-link { gap: 6px; font-size: 10px; }
+  .home-location { padding: 14px 6px; }
+  .files-grid { grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); }
+  .files-scroll { padding: 5px 12px; }
+  .folder-art { width: 60px; }
+  .search { width: min(180px, 22vw); min-width: 110px; }
+}
+@media (max-width: 600px) {
+  .page-head { height: 52px; }
+  .finder { grid-template-columns: minmax(0, 1fr); }
+  .places, .sidebar-resize { display: none; }
+  .toolbar { height: auto; min-height: 96px; flex-wrap: wrap; padding: 10px 12px; }
+  .toolbar-title { max-width: 34vw; }
+  .search { order: 3; width: 100%; margin: 0; }
+  .search kbd, .divider-v { display: none; }
+  .list-head { grid-template-columns: minmax(100px, 1fr) 62px 70px; padding-left: 42px; margin: 0 10px; }
+  .list-head .date-label { display: none; }
+  .files-list .file { grid-template-columns: 28px minmax(85px, 1fr) 62px 70px; }
+  .files-list .list-date { display: none; }
+  .file-heading { padding: 4px 17px 10px; }
+  .crumbbar { gap: 5px; padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .tree-toggle .i { transition: none; } }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+  <linearGradient id="folderBack" x2="0" y2="1"><stop stop-color="#68bbf0"/><stop offset="1" stop-color="#3193d8"/></linearGradient>
+  <linearGradient id="folderFront" x2="0" y2="1"><stop stop-color="#92d5fb"/><stop offset="1" stop-color="#5bb6f0"/></linearGradient>
+  <symbol id="icon-folder-art" viewBox="0 0 76 60"><path d="M4 12a5 5 0 0 1 5-5h21l7 7h30a5 5 0 0 1 5 5v33a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" fill="url(#folderBack)"/><path d="M9 20h58v28H9z" fill="#dbf2ff"/><path d="M4 25a4 4 0 0 1 4-4h60a4 4 0 0 1 4 4v27a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" fill="url(#folderFront)"/><path d="M8 22h60" stroke="#b5e5ff" stroke-width="1.2"/></symbol>
+  <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3Z"/></symbol>
+  <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-7v-6h-4v6H3Z"/></symbol>
+  <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+  <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></symbol>
+  <symbol id="icon-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol><symbol id="icon-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="icon-folder-plus" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3ZM12 10v6m-3-3h6"/></symbol>
+  <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></symbol>
+  <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="icon-terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6M13 18h7"/></symbol>
+  <symbol id="icon-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4M8 21h8"/></symbol>
+  <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+  <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+  <symbol id="icon-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+  <symbol id="icon-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r=".7"/><circle cx="12" cy="12" r=".7"/><circle cx="19" cy="12" r=".7"/></symbol>
+  <symbol id="icon-focus" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+</defs></svg>
+<main class="workspace">
+  <header class="page-head">
+    <svg class="i" aria-hidden="true"><use href="#icon-folder"/></svg><h1 data-i18n="app.heading">文件</h1><span class="sub" data-i18n="app.subtitle">从用户目录开始，浏览你的文件。</span>
+    <span class="head-spacer"></span>
+  </header>
+  <section class="finder" aria-label="File manager" data-i18n-aria="panel.files">
+    <aside class="places" data-i18n-aria="tree.label">
+      <button id="returnHome" hidden><svg class="i" aria-hidden="true"><use href="#icon-left"/></svg><span data-i18n="tree.return">返回用户目录</span></button>
+      <div class="places-label" id="treeLabel" data-i18n="tree.label">目录</div>
+      <nav id="directoryTree" data-i18n-aria="tree.aria"></nav>
+      <div class="home-location"><svg class="i" aria-hidden="true"><use href="#icon-monitor"/></svg><span><span data-i18n="home.location">用户目录</span><small id="homeLabel" data-i18n="home.loading">读取中…</small></span></div>
+    </aside>
+    <div id="sidebarResize" class="sidebar-resize" role="separator" data-i18n-aria="aria.resizeSidebar" aria-orientation="vertical" aria-valuemin="180" aria-valuemax="360" aria-valuenow="220" tabindex="0"></div>
+    <section class="file-area" id="fileArea">
+      <header class="toolbar">
+        <button class="icon-btn" id="back" data-i18n-title="nav.back" data-i18n-aria="nav.back" disabled><svg class="i" aria-hidden="true"><use href="#icon-left"/></svg></button>
+        <button class="icon-btn" id="forward" data-i18n-title="nav.forward" data-i18n-aria="nav.forward" disabled><svg class="i" aria-hidden="true"><use href="#icon-right"/></svg></button>
+        <span class="toolbar-title" id="folderTitle" data-i18n="home.location">用户目录</span><span class="head-spacer"></span>
+        <button class="icon-btn" id="hiddenFiles" data-i18n-title="nav.hidden.show" data-i18n-aria="nav.hidden.show" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#icon-eye"/></svg></button>
+        <button class="icon-btn" id="newFolder" data-i18n-title="action.newFolder" data-i18n-aria="action.newFolder"><svg class="i" aria-hidden="true"><use href="#icon-folder-plus"/></svg></button>
+        <button class="icon-btn" id="upload" data-i18n-title="action.upload" data-i18n-aria="action.upload"><svg class="i" aria-hidden="true"><use href="#icon-upload"/></svg></button>
+        <button class="icon-btn" id="refresh" data-i18n-title="action.refresh" data-i18n-aria="action.refresh"><svg class="i" aria-hidden="true"><use href="#icon-refresh"/></svg></button>
+        <span class="divider-v"></span>
+        <div class="view-switch" role="group" data-i18n-aria="view.group">
+          <button id="gridView" class="active" data-i18n-aria="view.grid" aria-pressed="true" data-i18n-title="view.grid"><svg class="i" aria-hidden="true"><use href="#icon-grid"/></svg></button>
+          <button id="listView" data-i18n-aria="view.list" aria-pressed="false" data-i18n-title="view.list"><svg class="i" aria-hidden="true"><use href="#icon-list"/></svg></button>
+        </div>
+        <label class="search"><svg class="i" aria-hidden="true"><use href="#icon-search"/></svg><input id="search" data-i18n-aria="search.aria" data-i18n-placeholder="search.placeholder"><kbd>⌘K</kbd></label>
+      </header>
+      <div id="selectionActions" class="selection-actions">
+        <button id="rename" data-i18n-title="action.rename" disabled><span data-i18n="action.rename">重命名</span></button><button id="viewFile" data-i18n-title="action.view" disabled><span data-i18n="action.view">查看</span></button><button id="edit" data-i18n-title="action.edit" disabled><span data-i18n="action.edit">编辑</span></button><button id="remove" data-i18n-title="action.remove" disabled><span data-i18n="action.remove">删除</span></button><button id="fileLink" data-i18n-title="action.link" disabled><span data-i18n="action.link">链接</span></button><button id="extract" data-i18n-title="action.extract" disabled><span data-i18n="action.extract">解压</span></button>
+      </div>
+      <div class="file-heading"><span id="directoryLabel">~</span><button id="focusCurrent" class="focus-current" hidden><svg class="i" aria-hidden="true"><use href="#icon-focus"/></svg><span data-i18n="heading.focusCurrent">聚焦此目录</span></button><span class="open-hint" data-i18n="heading.openHint">双击打开文件或文件夹</span></div>
+      <div class="list-head"><span data-i18n="list.name">名称</span><span class="date-label" data-i18n="list.date">修改日期</span><span class="kind-label" data-i18n="list.kind">种类</span><span data-i18n="list.size">大小</span></div>
+      <div class="files-scroll"><div class="files-grid" id="files" role="group" data-i18n-aria="aria.files"></div></div>
+      <footer class="crumbbar"><svg class="i" aria-hidden="true"><use href="#icon-home"/></svg><nav id="breadcrumbs" data-i18n-aria="aria.path"></nav><span class="count" id="fileCount"></span></footer>
+    </section>
+  </section>
+</main>
+<div id="modal" class="modal-bg" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-i18n-aria="aria.modal">
+  <header class="mac-titlebar"><span class="mac-controls" aria-hidden="true"><i></i><i></i><i></i></span><span class="head-spacer"></span><strong id="modalTitle" class="mac-title"></strong><span class="head-spacer"></span></header>
+  <div id="modalBody" class="modal-body"></div><div id="modalStatus" class="modal-status"></div>
+  <footer><button id="cancel" data-i18n="modal.done">完成</button><button id="editFromView" hidden data-i18n="action.edit">编辑</button><button id="save" class="primary" data-i18n="modal.save">保存</button></footer>
+</section></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/dsh-file-terminal/i18n.js"></script>
+<script src="/dsh-file-terminal/assets/highlight.js"></script>
+<script>
+const { t, apply: applyI18n, localizeError, lang } = window.DshFtI18n;
+const $ = id => document.getElementById(id);
+const api = '/dsh-file-terminal/api';
+document.title = t('app.title');
+const highlightLanguages = new Set(['bash', 'css', 'diff', 'go', 'java', 'javascript', 'json', 'kotlin', 'markdown', 'python', 'rust', 'sql', 'typescript', 'xml', 'yaml']);
+const loadedHighlightLanguages = new Map();
+let home = '', path = '', entries = [], selected = null, view = 'grid', past = [], future = [], editing = null;
+let showHidden = false, treeRoot = '', treeEntries = new Map(), expanded = new Set(['']), lastHeight = 262, savedPath = '';
+
+function loadPreferences() {
+  try {
+    const preferences = JSON.parse(localStorage.getItem(`dsh-file-terminal:preferences:${home}`) || '{}');
+    if (preferences.view === 'grid' || preferences.view === 'list') view = preferences.view;
+    if (typeof preferences.showHidden === 'boolean') showHidden = preferences.showHidden;
+    if (typeof preferences.path === 'string') savedPath = preferences.path;
+  } catch {}
+}
+function savePreferences() {
+  try { localStorage.setItem(`dsh-file-terminal:preferences:${home}`, JSON.stringify({ view, showHidden, path })); } catch {}
+}
+
+function applyTheme() {
+  let hostDark = false;
+  try { hostDark = parent.document.body.hasAttribute('data-ds-dark-theme'); } catch {}
+  const dark = hostDark || matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('highlight-light').disabled = dark;
+  $('highlight-dark').disabled = !dark;
+}
+applyTheme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+try { new MutationObserver(applyTheme).observe(parent.document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] }); } catch {}
+
+async function call(endpoint, method = 'GET', data) {
+  const url = api + '/' + endpoint + (method === 'GET' && data?.path !== undefined ? '?path=' + encodeURIComponent(data.path) : '');
+  const response = await fetch(url, { method, headers: method === 'GET' ? {} : { 'content-type': 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(data) });
+  const value = await response.json();
+  if (!response.ok) {
+    const error = Error(value.error || t('error.generic'));
+    error.status = response.status;
+    throw error;
+  }
+  return value;
+}
+function say(message) { $('toast').textContent = message; $('toast').hidden = false; clearTimeout(say.timer); say.timer = setTimeout(() => { $('toast').hidden = true; }, 3000); }
+function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }
+function label(value) { return value ? '~/' + value : '~'; }
+function size(bytes) { return bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(1)} MB`; }
+function loadHighlightLanguage(language) {
+  if (hljs.getLanguage(language)) return Promise.resolve();
+  if (loadedHighlightLanguages.has(language)) return loadedHighlightLanguages.get(language);
+  const request = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = `/dsh-file-terminal/assets/highlight-languages/${language}.min.js`;
+    script.onload = resolve;
+    script.onerror = () => reject(Error(t('error.highlight', { language })));
+    document.head.append(script);
+  });
+  loadedHighlightLanguages.set(language, request);
+  return request;
+}
+function fileKind(name) {
+  const extension = name.split('.').pop().toLowerCase();
+  if (/^(md|markdown|mdx)$/.test(extension)) return 'md';
+  if (/^(js|jsx|ts|tsx|py|java|go|rs|sh|html|css|vue|sql)$/.test(extension)) return 'code';
+  if (/^(json|jsonc|jsonl|ndjson)$/.test(extension)) return 'json';
+  if (/^(png|jpe?g|gif|svg|webp|bmp|ico)$/.test(extension)) return 'image';
+  if (extension === 'pdf') return 'pdf';
+  if (/^(zip|tar|gz|tgz|7z|rar)$/.test(extension)) return 'archive';
+  if (/^(csv|ya?ml|xml)$/.test(extension)) return 'data';
+  return 'doc';
+}
+function entryIcon(entry) {
+  if (entry.isDir) return '<svg class="folder-art" aria-hidden="true"><use href="#icon-folder-art"/></svg>';
+  const kind = fileKind(entry.name);
+  const badge = { md: 'M↓', code: entry.name.split('.').pop().slice(0, 3).toUpperCase(), json: '{ }', image: 'IMG', pdf: 'PDF', archive: 'ZIP', data: '≡', doc: '≡' }[kind];
+  return `<div class="doc-art ${kind}" aria-hidden="true">${badge}</div>`;
+}
+const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'svg', 'avif']);
+const ARCHIVE_EXTENSIONS = ['.zip', '.tar.gz', '.tgz', '.tar', '.gz'];
+function isImage(name) { return IMAGE_EXTENSIONS.has(name.split('.').pop().toLowerCase()); }
+function isArchive(name) { const lower = name.toLowerCase(); return ARCHIVE_EXTENSIONS.some((ext) => lower.endsWith(ext)); }
+function date(value) { return new Date(value).toLocaleDateString(); }
+function childPaths(value) { return value ? value.split('/').map((_, index, parts) => parts.slice(0, index + 1).join('/')) : []; }
+
+async function load(next = path, remember = true) {
+  if (remember && next !== path) { past.push(path); future = []; }
+  path = next;
+  selected = null;
+  $('directoryLabel').textContent = label(path);
+  $('fileCount').textContent = t('reading');
+  try {
+    const result = await call('tree', 'GET', { path });
+    entries = result.entries;
+    path = result.path;
+    treeEntries.set(path, entries);
+    // Restoring a deep folder also refetches the root, otherwise the tree has no children.
+    const ancestors = ['', ...childPaths(path)];
+    await Promise.all(ancestors.filter(dir => !treeEntries.has(dir)).map(async dir => {
+      try { const tree = await call('tree', 'GET', { path: dir }); treeEntries.set(dir, tree.entries); } catch {}
+    }));
+    for (const dir of ancestors) expanded.add(dir);
+    expanded.add('');
+    render();
+    savePreferences();
+    window.parent.postMessage({ source: 'dsh-file-terminal', type: 'path', path: label(path) }, location.origin);
+    return true;
+  } catch (error) {
+    $('fileCount').textContent = localizeError(error.status, error.message);
+    say(localizeError(error.status, error.message));
+    return false;
+  }
+}
+
+function visible(items) { return items.filter(entry => showHidden || !entry.name.startsWith('.')); }
+function renderTree() {
+  function branch(dir, name, depth) {
+    const hasChildrenLoaded = treeEntries.has(dir);
+    const children = visible(treeEntries.get(dir) || []).filter(entry => entry.isDir && !entry.broken);
+    const isExpanded = expanded.has(dir);
+    const active = path === dir;
+    const icon = dir === '' ? 'home' : 'folder';
+    const row = `<div class="tree-row ${active ? 'current' : ''}" style="padding-left:min(${depth * 13}px, max(0px, calc(100% - 118px)))">
+      <button class="tree-toggle ${children.length || !hasChildrenLoaded ? '' : 'empty-toggle'}" data-expand="${encodeURIComponent(dir)}" aria-label="${isExpanded ? t('tree.collapse') : t('tree.expand')}${escapeHtml(name)}" aria-expanded="${isExpanded}"><svg class="i" aria-hidden="true"><use href="#icon-right"/></svg></button>
+      <button class="tree-link" data-directory="${encodeURIComponent(dir)}" ${active ? 'aria-current="location"' : ''} title="${escapeHtml(label(dir))}"><svg class="i" aria-hidden="true"><use href="#icon-${icon}"/></svg><span>${escapeHtml(name)}</span>${dir === '' ? '<small>~</small>' : ''}</button>
+      ${dir ? `<button class="tree-more" data-focus-tree="${encodeURIComponent(dir)}" aria-label="${escapeHtml(t('tree.focusAria', { name }))}" title="${escapeHtml(t('heading.focusCurrent'))}"><svg class="i" aria-hidden="true"><use href="#icon-focus"/></svg></button>` : ''}
+    </div>`;
+    const descendants = isExpanded ? children.map(entry => branch(entry.path, entry.name, depth + 1)).join('') : '';
+    return row + descendants;
+  }
+  const root = treeRoot || '';
+  const rootName = root ? root.split('/').pop() : t('home.location');
+  $('returnHome').hidden = !treeRoot;
+  $('treeLabel').textContent = treeRoot ? t('tree.focusLabel') : t('tree.label');
+  $('directoryTree').innerHTML = branch(root, rootName, 0);
+}
+async function toggleTree(dir) {
+  if (expanded.has(dir)) { expanded.delete(dir); renderTree(); return; }
+  if (!treeEntries.has(dir)) {
+    try { const result = await call('tree', 'GET', { path: dir }); treeEntries.set(dir, result.entries); }
+    catch (error) { say(localizeError(error.status, error.message)); return; }
+  }
+  expanded.add(dir);
+  renderTree();
+}
+function renderBreadcrumbs() {
+  const parts = path ? path.split('/') : [];
+  const crumb = (name, index) => `<button data-directory="${encodeURIComponent(parts.slice(0, index + 1).join('/'))}" title="${escapeHtml(label(parts.slice(0, index + 1).join('/')))}" ${index === parts.length - 1 ? 'aria-current="location"' : ''}>${escapeHtml(name)}</button>`;
+  let middle = '';
+  let shown = parts;
+  let offset = 0;
+  if (parts.length > 3) {
+    offset = parts.length - 2;
+    shown = parts.slice(-2);
+    middle = `<svg class="i" aria-hidden="true"><use href="#icon-right"/></svg><details class="crumb-overflow"><summary aria-label="${escapeHtml(t('tree.overflow'))}">…</summary><div class="crumb-menu">${parts.slice(0, -2).map((name, index) => crumb(name, index)).join('')}</div></details>`;
+  }
+  $('breadcrumbs').innerHTML = `<button data-directory="" title="${escapeHtml(t('nav.homeTitle'))}" ${path === '' ? 'aria-current="location"' : ''}>~</button>${middle}${shown.map((name, index) => `<svg class="i" aria-hidden="true"><use href="#icon-right"/></svg>${crumb(name, index + offset)}`).join('')}`;
+}
+function render() {
+  const query = $('search').value.toLowerCase();
+  const files = visible(entries).filter(entry => entry.name.toLowerCase().includes(query));
+  $('folderTitle').textContent = path ? path.split('/').pop() : t('home.location');
+  $('directoryLabel').textContent = label(path);
+  $('directoryLabel').title = label(path);
+  $('focusCurrent').hidden = !path || path === treeRoot;
+  $('back').disabled = past.length === 0;
+  $('forward').disabled = future.length === 0;
+  $('hiddenFiles').setAttribute('aria-pressed', String(showHidden));
+  $('hiddenFiles').dataset.i18nTitle = showHidden ? 'nav.hidden.hide' : 'nav.hidden.show';
+  $('hiddenFiles').title = t($('hiddenFiles').dataset.i18nTitle);
+  $('hiddenFiles').setAttribute('aria-label', $('hiddenFiles').title);
+  $('files').className = view === 'grid' ? 'files-grid' : 'files-list';
+  $('fileArea').classList.toggle('list-mode', view === 'list');
+  $('files').innerHTML = files.length ? files.map(entry => {
+    const kind = entry.isDir ? t('kind.folder') : t(`kind.${fileKind(entry.name)}`);
+    return `<div class="file ${entry.hidden ? 'hidden-file' : ''} ${selected === entry.path ? 'selected' : ''}" tabindex="0" role="button" aria-label="${escapeHtml(entry.name)}，${kind}" aria-pressed="${selected === entry.path}" data-path="${encodeURIComponent(entry.path)}">
+      <div class="file-visual">${entryIcon(entry)}</div><span class="file-name">${escapeHtml(entry.name)}</span>
+      <span class="file-meta">${entry.isDir ? t('kind.folder') : size(entry.size)}</span><span class="list-date">${date(entry.mtimeMs)}</span><span class="list-kind">${kind}</span><span class="list-size">${entry.isDir ? '—' : size(entry.size)}</span>
+    </div>`;
+  }).join('') : `<div class="empty"><svg class="i" aria-hidden="true"><use href="#icon-${query ? 'search' : 'folder'}"/></svg><div>${query ? t('empty.search') : t('empty.folder')}</div></div>`;
+  const parts = [t('count.projects', { count: files.length })];
+  if (selected) parts.push(t('count.selected'));
+  if (!showHidden && entries.some(entry => entry.hidden)) parts.push(t('count.hidden', { count: entries.filter((entry) => entry.hidden).length }));
+  $('fileCount').textContent = parts.join(' · ');
+  renderTree();
+  renderBreadcrumbs();
+  updateSelection();
+}
+function updateSelection() {
+  document.querySelectorAll('#files .file').forEach(row => {
+    const active = decodeURIComponent(row.dataset.path) === selected;
+    row.classList.toggle('selected', active);
+    row.setAttribute('aria-pressed', String(active));
+  });
+  const entry = entries.find(item => item.path === selected);
+  $('rename').disabled = !entry;
+  $('viewFile').disabled = !entry || entry.isDir;
+  $('edit').disabled = !entry || entry.isDir;
+  $('remove').disabled = !entry;
+  $('fileLink').disabled = !entry || entry.isDir || entry.hidden || entry.broken || entry.path.split('/').some(part => part.startsWith('.'));
+  $('extract').disabled = !entry || entry.isDir || entry.broken || !isArchive(entry.name);
+}
+function navigate(target) { if (target !== path) load(target); }
+function focusDirectory(dir) { treeRoot = dir; expanded.add(dir); renderTree(); $('returnHome').focus(); }
+
+const modalWindow = $('modal').querySelector('.modal');
+const modalTitlebar = modalWindow.querySelector('.mac-titlebar');
+function positionFileModal(left, top) {
+  const bounds = modalWindow.getBoundingClientRect();
+  const width = Math.min(bounds.width, Math.max(0, innerWidth - 32));
+  const height = Math.min(bounds.height, Math.max(0, innerHeight - 32));
+  left = Math.max(16, Math.min(left, innerWidth - width - 16));
+  top = Math.max(16, Math.min(top, innerHeight - height - 16));
+  Object.assign(modalWindow.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, maxWidth: `${Math.max(0, innerWidth - left - 16)}px`, maxHeight: `${Math.max(0, innerHeight - top - 16)}px` });
+}
+modalTitlebar.onpointerdown = event => {
+  if (event.button !== 0 || !modalWindow.classList.contains('file-modal')) return;
+  event.preventDefault();
+  const bounds = modalWindow.getBoundingClientRect();
+  const startX = event.clientX, startY = event.clientY;
+  modalTitlebar.setPointerCapture(event.pointerId);
+  modalTitlebar.onpointermove = move => positionFileModal(bounds.left + move.clientX - startX, bounds.top + move.clientY - startY);
+  const end = () => { modalTitlebar.onpointermove = null; modalTitlebar.onpointerup = null; modalTitlebar.onpointercancel = null; modalTitlebar.onlostpointercapture = null; };
+  modalTitlebar.onpointerup = end;
+  modalTitlebar.onpointercancel = end;
+  modalTitlebar.onlostpointercapture = end;
+};
+window.addEventListener('resize', () => {
+  if ($('modal').hidden || !modalWindow.classList.contains('file-modal')) return;
+  const bounds = modalWindow.getBoundingClientRect();
+  positionFileModal(bounds.left, bounds.top);
+});
+
+function openModal(title, content, save, { status = '', readOnly = false, onEdit = null, fileWindow = false, primaryLabel = '', danger = false } = {}) {
+  modalWindow.classList.remove('file-modal');
+  modalWindow.removeAttribute('style');
+  editing = save;
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = content;
+  $('modalStatus').textContent = status;
+  $('editFromView').hidden = !onEdit;
+  $('editFromView').onclick = () => onEdit?.();
+  $('save').hidden = readOnly;
+  $('save').textContent = primaryLabel || t('modal.save');
+  $('save').classList.toggle('danger', danger);
+  $('cancel').textContent = readOnly ? t('modal.done') : t('modal.cancel');
+  $('modal').hidden = false;
+  if (fileWindow) {
+    const bounds = modalWindow.getBoundingClientRect();
+    modalWindow.classList.add('file-modal');
+    Object.assign(modalWindow.style, { width: `${bounds.width}px`, height: `${bounds.height}px` });
+    positionFileModal(bounds.left, bounds.top);
+  }
+  $('modalBody').querySelector('input, textarea')?.focus();
+}
+function closeModal() { $('modal').hidden = true; }
+$('cancel').onclick = closeModal;
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('modal').hidden) closeModal(); });
+$('save').onclick = async () => { try { await editing?.(); closeModal(); await load(path, false); } catch (error) { say(localizeError(error.status, error.message)); } };
+
+async function openFile(entry) {
+  if (entry.isDir) { await load(entry.path); return; }
+  await previewFile(entry.path);
+}
+
+/** Show a message inside the dialog when an image fails, instead of a broken icon. */
+function showPreviewError(image) {
+  const box = document.createElement('div');
+  box.className = 'empty';
+  box.textContent = t('modal.image.failed');
+  image.replaceWith(box);
+}
+
+/** Images use the read-only preview; everything else uses the text viewer. */
+async function previewFile(filePath) {
+  if (isImage(filePath)) {
+    const name = filePath.split('/').pop();
+    openModal(name, `<img class="modal-image" src="/dsh-file-terminal/api/preview?path=${encodeURIComponent(filePath)}" alt="${escapeHtml(name)}" onerror="showPreviewError(this)">`, null, { status: t('modal.image.status'), readOnly: true, fileWindow: true });
+    return;
+  }
+  await viewFile(filePath);
+}
+$('files').addEventListener('click', event => {
+  const row = event.target.closest('.file');
+  if (!row) return;
+  selected = decodeURIComponent(row.dataset.path);
+  updateSelection();
+});
+$('files').addEventListener('dblclick', event => {
+  const row = event.target.closest('.file');
+  const entry = row && entries.find(item => item.path === decodeURIComponent(row.dataset.path));
+  if (entry) openFile(entry);
+});
+$('files').addEventListener('keydown', event => {
+  const row = event.target.closest('.file');
+  if (!row) return;
+  if (event.key === 'Enter') { event.preventDefault(); const entry = entries.find(item => item.path === decodeURIComponent(row.dataset.path)); if (entry) openFile(entry); }
+  if (event.key === ' ') { event.preventDefault(); row.click(); }
+});
+document.addEventListener('click', event => {
+  const expand = event.target.closest('[data-expand]');
+  if (expand) { toggleTree(decodeURIComponent(expand.dataset.expand)); return; }
+  const focus = event.target.closest('[data-focus-tree]');
+  if (focus) { focusDirectory(decodeURIComponent(focus.dataset.focusTree)); return; }
+  const directory = event.target.closest('[data-directory]');
+  if (directory) navigate(decodeURIComponent(directory.dataset.directory));
+});
+$('returnHome').onclick = () => { treeRoot = ''; expanded.add(''); renderTree(); $('directoryTree').querySelector('[data-directory=""]')?.focus(); };
+$('focusCurrent').onclick = () => focusDirectory(path);
+$('search').addEventListener('input', () => { selected = null; render(); });
+$('hiddenFiles').onclick = () => { showHidden = !showHidden; selected = null; savePreferences(); render(); };
+for (const mode of ['grid', 'list']) $(mode + 'View').onclick = () => {
+  view = mode;
+  savePreferences();
+  for (const item of ['grid', 'list']) { $(item + 'View').classList.toggle('active', item === mode); $(item + 'View').setAttribute('aria-pressed', String(item === mode)); }
+  render();
+};
+$('back').onclick = () => { if (past.length) { future.push(path); load(past.pop(), false); } };
+$('forward').onclick = () => { if (future.length) { past.push(path); load(future.pop(), false); } };
+$('refresh').onclick = () => load(path, false);
+$('newFolder').onclick = () => openModal(t('modal.newFolder.title'), `<input id="name" placeholder="${t('modal.newFolder.placeholder')}" maxlength="180">`, async () => { await call('mkdir', 'POST', { path, name: $('name').value.trim() }); });
+$('rename').onclick = () => {
+  if (!selected) return;
+  openModal(t('modal.rename.title'), `<input id="name" value="${escapeHtml(selected.split('/').pop())}" maxlength="180">`, async () => { await call('rename', 'POST', { path: selected, name: $('name').value.trim() }); selected = null; });
+};
+$('remove').onclick = () => {
+  if (!selected) return;
+  const entry = entries.find(item => item.path === selected);
+  const target = selected;
+  const name = target.split('/').pop();
+  const kind = entry?.isDir ? t('modal.delete.folder') : t('modal.delete.file');
+  openModal(t('modal.delete.title'), `<p class="modal-text">${escapeHtml(t('modal.delete.confirm', { kind, name }))}</p>`, async () => {
+    await call('remove', 'POST', { path: target });
+    selected = null;
+  }, { primaryLabel: t('modal.delete.action'), danger: true });
+};
+$('viewFile').onclick = () => selected && previewFile(selected);
+$('edit').onclick = () => selected && editFile(selected);
+$('extract').onclick = async () => {
+  if ($('extract').disabled || !selected) return;
+  const filePath = selected;
+  $('extract').disabled = true;
+  try {
+    const result = await call('extract', 'POST', { path: filePath });
+    selected = null;
+    say(t('toast.extracted', { path: result.path, count: result.entries }));
+    await load(path, false);
+  } catch (error) {
+    say(localizeError(error.status, error.message));
+    updateSelection();
+  }
+};
+$('fileLink').onclick = async () => {
+  if ($('fileLink').disabled || !selected) return;
+  const filePath = selected;
+  try {
+    const result = await call('link', 'GET', { path: filePath });
+    const url = new URL(result.url);
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error(t('modal.link.invalid'));
+    openModal(t('modal.link.title'), `<a class="file-link" href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url.href)}</a>`, null, { status: t('modal.link.status'), readOnly: true });
+    $('modalBody').querySelector('a').focus();
+  } catch (error) { say(localizeError(error.status, error.message)); }
+};
+async function viewFile(filePath) {
+  try {
+    const doc = await call('read', 'GET', { path: filePath });
+    openModal(filePath.split('/').pop(), `<pre class="modal-code"><code id="content">${escapeHtml(doc.content)}</code></pre>`, null, { status: t('modal.view.status', { size: size(doc.size) }), readOnly: true, onEdit: () => editFile(filePath), fileWindow: true });
+    const extension = filePath.split('/').pop().split('.').pop().toLowerCase();
+    const jsonLines = /^(jsonl|ndjson)$/.test(extension);
+    const language = jsonLines ? 'json' : ({ htm: 'xml', html: 'xml', vue: 'xml', md: 'markdown', mdx: 'markdown', jsonc: 'json', yml: 'yaml', sh: 'bash', zsh: 'bash', jsx: 'javascript', js: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python', rs: 'rust' })[extension] || extension;
+    const content = $('content');
+    if (highlightLanguages.has(language)) {
+      try {
+        await loadHighlightLanguage(language);
+        content.innerHTML = jsonLines
+          ? doc.content.split('\n').map(line => hljs.highlight(line, { language }).value).join('\n')
+          : hljs.highlight(doc.content, { language }).value;
+        content.classList.add('hljs');
+      } catch { content.textContent = doc.content; }
+    } else content.textContent = doc.content;
+  } catch (error) { say(localizeError(error.status, error.message)); }
+}
+async function editFile(filePath) {
+  try {
+    const doc = await call('read', 'GET', { path: filePath });
+    openModal(filePath.split('/').pop(), '<textarea id="content" spellcheck="false"></textarea>', async () => {
+      await call('write', 'POST', { path: filePath, content: $('content').value, expectedMtime: doc.mtimeMs });
+    }, { status: t('modal.edit.status', { size: size(doc.size) }), fileWindow: true });
+    $('content').value = doc.content;
+  } catch (error) { say(localizeError(error.status, error.message)); }
+}
+const UPLOAD_LIMIT = 20 * 1024 * 1024;
+async function uploadFiles(files) {
+  const list = Array.from(files || []);
+  if (!list.length) return;
+  let uploaded = 0;
+  for (const file of list) {
+    if (file.size > UPLOAD_LIMIT) { say(`${file.name}: ${t('error.tooLarge')}`); continue; }
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = '';
+      for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+      await call('upload', 'POST', { path, name: file.name, data: btoa(binary) });
+      uploaded += 1;
+    } catch (error) { say(`${file.name}: ${localizeError(error.status, error.message)}`); }
+  }
+  if (uploaded) say(t('toast.uploaded', { count: uploaded }));
+  await load(path, false);
+}
+function wireDropZone(zone) {
+  if (!zone) return;
+  zone.addEventListener('dragover', event => { event.preventDefault(); zone.classList.add('is-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('is-over'));
+  zone.addEventListener('drop', async event => {
+    event.preventDefault();
+    zone.classList.remove('is-over');
+    await uploadFiles(event.dataTransfer?.files);
+    closeModal();
+  });
+}
+$('upload').onclick = () => {
+  openModal(t('modal.upload.title'), `<div id="dropZone" class="drop-zone"><svg class="i" aria-hidden="true"><use href="#icon-upload"/></svg><strong>${escapeHtml(t('modal.upload.hint'))}</strong><span>${escapeHtml(t('modal.upload.detail'))}</span></div>`, null, { status: t('modal.upload.status'), readOnly: true });
+  wireDropZone($('dropZone'));
+};
+const fileArea = $('fileArea');
+fileArea.addEventListener('dragover', event => {
+  if (!Array.from(event.dataTransfer?.types || []).includes('Files')) return;
+  event.preventDefault();
+  fileArea.classList.add('is-drop');
+});
+fileArea.addEventListener('dragleave', event => { if (!fileArea.contains(event.relatedTarget)) fileArea.classList.remove('is-drop'); });
+fileArea.addEventListener('drop', async event => {
+  event.preventDefault();
+  fileArea.classList.remove('is-drop');
+  await uploadFiles(event.dataTransfer?.files);
+});
+$('search').addEventListener('keydown', event => { if (event.key === 'Escape') { $('search').value = ''; render(); } });
+document.addEventListener('keydown', event => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('search').focus(); }
+});
+
+const sidebarResize = $('sidebarResize');
+function sidebarLimits() { const minimum = innerWidth <= 820 ? 148 : 180; return { minimum, maximum: Math.max(minimum, Math.min(360, document.querySelector('.finder').clientWidth - 320)) }; }
+function setSidebarWidth(width) { const { minimum, maximum } = sidebarLimits(); const value = Math.round(Math.min(maximum, Math.max(minimum, width))); document.documentElement.style.setProperty('--nav-width', value + 'px'); sidebarResize.setAttribute('aria-valuenow', value); }
+sidebarResize.onpointerdown = event => {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  const start = event.clientX, width = document.querySelector('.places').getBoundingClientRect().width;
+  sidebarResize.setPointerCapture(event.pointerId);
+  sidebarResize.onpointermove = move => setSidebarWidth(width + move.clientX - start);
+  const end = () => { sidebarResize.onpointermove = null; sidebarResize.onpointerup = null; sidebarResize.onpointercancel = null; };
+  sidebarResize.onpointerup = end;
+  sidebarResize.onpointercancel = end;
+};
+sidebarResize.onkeydown = event => {
+  const width = document.querySelector('.places').getBoundingClientRect().width;
+  if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) { event.preventDefault(); const { minimum, maximum } = sidebarLimits(); setSidebarWidth(event.key === 'Home' ? minimum : event.key === 'End' ? maximum : width + (event.key === 'ArrowRight' ? 16 : -16)); }
+};
+sidebarResize.ondblclick = () => { document.documentElement.style.removeProperty('--nav-width'); };
+
+// Shortcut hints follow the language and platform: ⌘ on macOS, Ctrl elsewhere.
+document.querySelector('.search kbd').textContent = /Mac|iPhone|iPad/i.test(navigator.platform || '') ? '⌘K' : t('shortcut');
+
+applyI18n(document);
+
+async function restorePath() {
+  if (!savedPath) { await load('', false); return; }
+  const restored = await load(savedPath, false);
+  if (restored) return;
+  savedPath = '';
+  savePreferences();
+  await load('', false);
+}
+
+call('home').then(result => {
+  home = result.home;
+  loadPreferences();
+  $('homeLabel').textContent = home;
+  restorePath();
+}).catch(error => { $('fileCount').textContent = localizeError(error.status, error.message); say(localizeError(error.status, error.message)); });
+</script>
+</body>
+</html>
