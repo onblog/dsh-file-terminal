@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-11-29
+
+### Fixed
+
+- Normalize real paths through the native implementation so Windows short-name and case differences no longer make valid files look like they escaped the home directory.
+
 ## [1.0.0] - 2026-11-29
 
 First public release.
