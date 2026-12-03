@@ -131,6 +131,8 @@ svg.i { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor;
 .files-list .file-name { max-width: none; margin: 0; font-size: 12px; }
 .list-date, .list-kind, .list-size { display: none; color: var(--muted); font-size: 11px; }
 .files-list .list-date, .files-list .list-kind, .files-list .list-size { display: block; }
+.files-list .list-size { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.list-head span:last-child { text-align: right; }
 .files-list .file-meta { display: none; }
 .crumbbar { display: flex; height: 37px; flex: none; align-items: center; gap: 9px; padding: 0 26px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
 .crumbbar > .i { width: 13px; height: 13px; }
@@ -299,6 +301,8 @@ const highlightLanguages = new Set(['bash', 'css', 'diff', 'go', 'java', 'javasc
 const loadedHighlightLanguages = new Map();
 let home = '', path = '', entries = [], selected = null, view = 'grid', past = [], future = [], editing = null;
 let showHidden = false, treeRoot = '', treeEntries = new Map(), expanded = new Set(['']), lastHeight = 262, savedPath = '';
+const folderSizes = new Map();
+const sizePending = new Set();
 
 function loadPreferences() {
   try {
@@ -338,7 +342,54 @@ async function call(endpoint, method = 'GET', data) {
 function say(message) { $('toast').textContent = message; $('toast').hidden = false; clearTimeout(say.timer); say.timer = setTimeout(() => { $('toast').hidden = true; }, 3000); }
 function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }
 function label(value) { return value ? '~/' + value : '~'; }
-function size(bytes) { return bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(1)} MB`; }
+const SIZE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+const SIZE_TTL_MS = 30_000;
+function size(bytes) {
+  if (!Number.isFinite(bytes) || bytes < 0) return '—';
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < SIZE_UNITS.length - 1) { value /= 1024; unit += 1; }
+  return unit === 0 ? `${Math.round(value)} B` : `${value.toFixed(1)} ${SIZE_UNITS[unit]}`;
+}
+function freshSize(path) {
+  const value = folderSizes.get(path);
+  return value && Date.now() - value.at < SIZE_TTL_MS ? value : null;
+}
+function folderSizeLabel(entry) {
+  const value = freshSize(entry.path);
+  if (!value) return { text: '…', title: t('size.pending') };
+  return { text: `${value.complete ? '' : '≥'}${size(value.bytes)}`, title: value.complete ? '' : t('size.partial') };
+}
+function updateSizeCells() {
+  for (const node of document.querySelectorAll('[data-size-path]')) {
+    const value = folderSizes.get(decodeURIComponent(node.dataset.sizePath));
+    if (!value) continue;
+    node.textContent = `${value.complete ? '' : '≥'}${size(value.bytes)}`;
+    node.title = value.complete ? '' : t('size.partial');
+  }
+}
+async function requestFolderSizes(items) {
+  if (view !== 'list') return;
+  const paths = [];
+  for (const entry of items) {
+    if (!entry.isDir || entry.broken || freshSize(entry.path) || sizePending.has(entry.path)) continue;
+    paths.push(entry.path);
+  }
+  if (!paths.length) return;
+  for (const item of paths) sizePending.add(item);
+  try {
+    for (let index = 0; index < paths.length; index += 50) {
+      const chunk = paths.slice(index, index + 50);
+      const result = await call('sizes', 'POST', { paths: chunk });
+      for (const [key, value] of Object.entries(result.sizes || {})) folderSizes.set(key, { ...value, at: Date.now() });
+      updateSizeCells();
+    }
+  } catch (error) {
+    say(localizeError(error.status, error.message));
+  } finally {
+    for (const item of paths) sizePending.delete(item);
+  }
+}
 function loadHighlightLanguage(language) {
   if (hljs.getLanguage(language)) return Promise.resolve();
   if (loadedHighlightLanguages.has(language)) return loadedHighlightLanguages.get(language);
@@ -465,12 +516,18 @@ function render() {
   $('files').className = view === 'grid' ? 'files-grid' : 'files-list';
   $('fileArea').classList.toggle('list-mode', view === 'list');
   $('files').innerHTML = files.length ? files.map(entry => {
-    const kind = entry.isDir ? t('kind.folder') : t(`kind.${fileKind(entry.name)}`);
+    const fileType = entry.isDir ? 'folder' : fileKind(entry.name);
+    const kind = t(`kind.${fileType === 'md' ? 'markdown' : fileType}`);
+    const folderSize = entry.isDir ? folderSizeLabel(entry) : null;
+    const listSize = entry.isDir
+      ? `<span class="list-size" data-size-path="${encodeURIComponent(entry.path)}" title="${escapeHtml(folderSize.title)}">${folderSize.text}</span>`
+      : `<span class="list-size">${size(entry.size)}</span>`;
     return `<div class="file ${entry.hidden ? 'hidden-file' : ''} ${selected === entry.path ? 'selected' : ''}" tabindex="0" role="button" aria-label="${escapeHtml(entry.name)}，${kind}" aria-pressed="${selected === entry.path}" data-path="${encodeURIComponent(entry.path)}">
       <div class="file-visual">${entryIcon(entry)}</div><span class="file-name">${escapeHtml(entry.name)}</span>
-      <span class="file-meta">${entry.isDir ? t('kind.folder') : size(entry.size)}</span><span class="list-date">${date(entry.mtimeMs)}</span><span class="list-kind">${kind}</span><span class="list-size">${entry.isDir ? '—' : size(entry.size)}</span>
+      <span class="file-meta">${entry.isDir ? t('kind.folder') : size(entry.size)}</span><span class="list-date">${date(entry.mtimeMs)}</span><span class="list-kind">${kind}</span>${listSize}
     </div>`;
   }).join('') : `<div class="empty"><svg class="i" aria-hidden="true"><use href="#icon-${query ? 'search' : 'folder'}"/></svg><div>${query ? t('empty.search') : t('empty.folder')}</div></div>`;
+  if (view === 'list') requestFolderSizes(files);
   const parts = [t('count.projects', { count: files.length })];
   if (selected) parts.push(t('count.selected'));
   if (!showHidden && entries.some(entry => entry.hidden)) parts.push(t('count.hidden', { count: entries.filter((entry) => entry.hidden).length }));

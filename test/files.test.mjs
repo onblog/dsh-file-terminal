@@ -36,6 +36,35 @@ test('tree returns entries and relative paths under the home directory', async (
   assert.equal(root.entries[1].size, 5);
 });
 
+test('Folder sizes sum regular files recursively and skip symlinks', async (t) => {
+  const { base, home, service } = await makeHome(t);
+  await fs.mkdir(path.join(home, 'a', 'b'), { recursive: true });
+  await fs.writeFile(path.join(home, 'one.txt'), 'abc');
+  await fs.writeFile(path.join(home, 'a', 'two.txt'), '12345');
+  await fs.writeFile(path.join(home, 'a', 'b', 'three.txt'), '1234567');
+  const outside = path.join(base, 'outside');
+  await fs.mkdir(outside);
+  await fs.writeFile(path.join(outside, 'secret.bin'), Buffer.alloc(99));
+  await fs.symlink(outside, path.join(home, 'link'));
+
+  const sizes = await service.sizes(['', 'a', 'a/b', 'missing']);
+  assert.deepEqual(sizes[''], { bytes: 15, complete: true });
+  assert.deepEqual(sizes.a, { bytes: 12, complete: true });
+  assert.deepEqual(sizes['a/b'], { bytes: 7, complete: true });
+  assert.equal(sizes.missing.complete, false);
+
+  // A mutation invalidates the cached folder size.
+  await service.upload('a', 'four.txt', Buffer.from('1234').toString('base64'));
+  assert.deepEqual((await service.sizes(['a'])).a, { bytes: 16, complete: true });
+
+  // A legal folder named like an object prototype key must stay a normal key.
+  await fs.mkdir(path.join(home, '__proto__'));
+  await fs.writeFile(path.join(home, '__proto__', 'x.txt'), 'xy');
+  const prototype = await service.sizes(['__proto__']);
+  assert.equal(Object.prototype.hasOwnProperty.call(prototype, '__proto__'), true);
+  assert.deepEqual(prototype.__proto__, { bytes: 2, complete: true });
+});
+
 test('Reads and writes honor the mtime baseline and refuse to overwrite external changes', async (t) => {
   const { home, service } = await makeHome(t);
   const file = path.join(home, 'note.txt');

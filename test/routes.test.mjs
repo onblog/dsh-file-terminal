@@ -84,6 +84,23 @@ test('POST endpoints create, save, rename, upload and delete', async (t) => {
   await assert.rejects(fs.stat(path.join(home, 'done')));
 });
 
+test('Size endpoints report recursive folder bytes', async (t) => {
+  const { home, post } = await start(t);
+  await fs.mkdir(path.join(home, 'docs', 'nested'), { recursive: true });
+  await fs.writeFile(path.join(home, 'docs', 'a.txt'), 'abc');
+  await fs.writeFile(path.join(home, 'docs', 'nested', 'b.txt'), '12345');
+
+  const response = await post('/dsh-file-terminal/api/sizes', { paths: ['', 'docs', 'docs/nested', 'note.txt'] });
+  assert.equal(response.status, 200);
+  const { sizes } = JSON.parse(response.body);
+  assert.deepEqual(sizes[''], { bytes: 13, complete: true });
+  assert.deepEqual(sizes.docs, { bytes: 8, complete: true });
+  assert.deepEqual(sizes['docs/nested'], { bytes: 5, complete: true });
+  assert.deepEqual(sizes['note.txt'], { bytes: 5, complete: true });
+
+  assert.equal((await post('/dsh-file-terminal/api/sizes', { paths: 'docs' })).status, 400);
+});
+
 test('Unknown endpoints, escaping paths and malformed bodies are rejected', async (t) => {
   const { get, post } = await start(t);
 

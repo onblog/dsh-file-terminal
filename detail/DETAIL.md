@@ -6,6 +6,7 @@ A **Files** panel in the DSH sidebar: browse and edit your home directory on top
 
 - **Folder tree**: home-rooted, expandable, focused-directory support, drag to resize, double-click to reset.
 - **File area**: grid and list views, breadcrumbs, back/forward, in-folder search, hidden-file toggle, item counts, remembered last folder.
+- **List sizes**: list view shows each file's size and a recursive folder total with adaptive units; a bounded scan marks an incomplete total with `≥`.
 - **Action bar**: rename, view, edit, delete and link for the selected file; folders only get rename and delete.
 - **Dialogs**: new folder, rename, text view/edit, image preview, file link, extraction result and delete confirmation. Every dialog is drawn by the plugin; text dialogs can be dragged and saving checks the modification time.
 - **Terminal**: xterm.js rendering over the host PTY service, multiple tabs, clear, expand and fold; the session ends when the page closes or the plugin unloads.

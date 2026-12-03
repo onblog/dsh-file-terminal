@@ -23,6 +23,7 @@
 - **Browse the home directory**: folder tree, breadcrumbs, back/forward, in-folder search, hidden-file toggle, grid and list views, resizable sidebar, remembered last folder.
 - **Edit text files**: UTF-8 viewing and editing up to 2 MB, syntax highlighting, save conflict detection based on the read-time mtime, atomic replacement.
 - **File operations**: new folder, rename, delete with an in-app confirmation dialog, multi-file upload by drag and drop (20 MB per file, no overwrite), image preview (png / jpg / jpeg / gif / webp / bmp / ico / svg / avif).
+- **List view sizes**: files show their own size and folders show recursively summed contents with adaptive B / KB / MB / GB / TB units. Scans are bounded; a leading `≥` means some entries could not be read.
 - **Extract archives**: zip, tar, tar.gz / tgz and single-file gz, into a sibling folder. Guards against path traversal, absolute paths and symlink entries; 5000 entries, 50 MB per file and 200 MB total; existing targets are never overwritten and partial output is removed on failure.
 - **Built-in terminal**: xterm.js front end over the host's PTY service. Multiple tabs, clear, expand/fold, draggable height. No native module is compiled at install time.
 - **Switch without reloading**: leave the panel for another sidebar page and come back — the folder, scroll position, open dialog and terminal session are exactly as you left them.

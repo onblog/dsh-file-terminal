@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-03
+
+### Added
+
+- List view shows file sizes and recursively summed folder sizes with adaptive B / KB / MB / GB / TB units. Folder scans are bounded, cached briefly, skip symlinks and mark an incomplete total with `≥`.
+
 ## [1.0.2] - 2026-11-29
 
 ### Documentation
