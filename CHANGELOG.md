@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-09
+
+### Fixed
+
+- The sidebar entry now follows the host panel icon size (16 px wide, 18 px collapsed) instead of a fixed 20 px folder glyph.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added
