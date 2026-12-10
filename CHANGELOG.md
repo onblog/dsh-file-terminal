@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-10
+
+### Added
+
+- A star button in the file page header opens a compact prompt inviting users to star the GitHub repository; confirming opens the project page in a new tab.
+
 ## [1.1.1] - 2026-12-09
 
 ### Fixed

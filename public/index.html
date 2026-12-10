@@ -46,6 +46,14 @@ svg.i { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor;
 .page-head h1 { margin: 0; font-size: 17px; font-weight: 600; }
 .page-head .sub { margin-left: 4px; color: var(--muted); font-size: 11px; }
 .head-spacer { flex: 1; }
+.star-btn { width: 30px; height: 30px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: var(--muted); }
+.star-btn:hover { background: var(--hover); }
+.star-btn svg { width: 26px; height: 26px; transform-origin: center; transition: transform .18s ease; filter: drop-shadow(0 1px 1px #0001); }
+.star-btn:hover svg { transform: scale(1.12) rotate(-8deg); }
+.star-prompt { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px 6px; text-align: center; }
+.star-prompt svg { width: 40px; height: 40px; filter: drop-shadow(0 6px 14px #f4b93733); }
+.star-prompt .modal-text { max-width: 380px; }
+@media (prefers-reduced-motion: reduce) { .star-btn svg { transition: none; } .star-btn:hover svg { transform: none; } }
 .finder { display: grid; grid-template-columns: minmax(180px, var(--nav-width)) 5px minmax(0, 1fr); flex: 1; min-height: 0; }
 .places { display: flex; min-width: 0; flex-direction: column; overflow: hidden; padding: 24px 10px 0; border-right: 1px solid var(--line); background: var(--bar); }
 .places-label { margin: 0 13px 14px; color: var(--muted); font-size: 10px; }
@@ -178,6 +186,7 @@ svg.i { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor;
 .modal footer button { padding: 7px 12px; border: 1px solid var(--line); }
 .modal footer .primary { border-color: var(--blue); background: var(--blue); color: #fff; }
 .modal footer .danger { border-color: #d9534f; background: #d9534f; color: #fff; }
+.modal.compact { width: min(460px, 92vw); }
 .file-area.is-drop { position: relative; }
 .file-area.is-drop:after { content: ''; position: absolute; z-index: 5; inset: 6px; border: 2px dashed var(--blue); border-radius: 8px; background: color-mix(in srgb, var(--selected) 55%, transparent); pointer-events: none; }
 .modal.file-modal { position: fixed; resize: both; min-width: min(360px, calc(100vw - 32px)); min-height: min(240px, calc(100dvh - 32px)); }
@@ -244,11 +253,17 @@ svg.i { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor;
   <symbol id="icon-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
   <symbol id="icon-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r=".7"/><circle cx="12" cy="12" r=".7"/><circle cx="19" cy="12" r=".7"/></symbol>
   <symbol id="icon-focus" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+  <symbol id="icon-star" viewBox="0 0 1024 1024">
+    <path d="M527.647016 857.780409l221.514518 78.816644c27.676644 10.634073 57.504471-10.655575 57.504471-40.472139l-6.397235-234.288512c0-10.655575 2.13992-19.172253 8.525893-27.699169C617.098757 825.844401 499.959109 857.780409 499.959109 857.780409c8.516678-4.258339 17.032332-4.258339 27.687907 0" fill="#F5D484"/>
+    <path d="M930.202889 380.681588l-225.772857-66.020126c-8.515654-2.133777-17.043595-8.532036-23.429568-17.047691l-134.192458-193.821492c-17.032332-25.55413-53.23487-25.55413-70.278465 0L344.466764 299.747548c-6.376758 8.520774-12.775017 14.91289-23.419329 17.037452L95.275601 380.681588c-27.687907 8.521798-40.462924 42.597725-21.290671 66.027293l142.697874 185.309933c6.385973 8.515654 8.515654 17.032332 8.515654 27.676644l-4.258339 236.428432c0 29.816565 27.687907 51.106212 57.504471 40.472139l221.514519-78.816644s117.149887-31.946246 308.835554-223.6442l142.709137-185.293551c17.032332-23.428544 6.386997-59.638249-21.300911-68.160046z" fill="#F4B937"/>
+    <path d="M517.002704 610.71176l63.891468 23.424449c8.515654 2.140944 14.913914-2.117395 14.913913-10.644312l-2.140944-68.160046c0-2.123538 0-4.257315 2.140944-6.380854l42.600797-55.380933c4.258339-6.386997 2.117395-14.913914-6.397235-17.037452l-66.02115-19.166109c-2.13992 0-4.257315-2.134801-6.397235-4.258339l-38.332219-57.510615c-4.258339-6.392116-14.913914-6.392116-19.172253 0l-38.344505 57.510615c-2.128658 2.123538-4.257315 4.258339-6.385973 4.258339l-66.020126 19.166109c-8.515654 2.123538-10.656598 10.650455-6.398259 17.037452l42.612059 55.380933c2.118419 2.123538 2.118419 4.257315 2.118419 6.380854l-2.118419 68.160046c0 8.526917 8.515654 12.785256 14.892412 10.644312l63.902731-23.424449h10.655575z" fill="#FFFFFF"/>
+  </symbol>
 </defs></svg>
 <main class="workspace">
   <header class="page-head">
     <svg class="i" aria-hidden="true"><use href="#icon-folder"/></svg><h1 data-i18n="app.heading">文件</h1><span class="sub" data-i18n="app.subtitle">从用户目录开始，浏览你的文件。</span>
     <span class="head-spacer"></span>
+    <button id="starProject" class="star-btn" type="button" data-i18n-title="star.action" data-i18n-aria="star.action"><svg aria-hidden="true"><use href="#icon-star"/></svg></button>
   </header>
   <section class="finder" aria-label="File manager" data-i18n-aria="panel.files">
     <aside class="places" data-i18n-aria="tree.label">
@@ -299,7 +314,7 @@ const api = '/dsh-file-terminal/api';
 document.title = t('app.title');
 const highlightLanguages = new Set(['bash', 'css', 'diff', 'go', 'java', 'javascript', 'json', 'kotlin', 'markdown', 'python', 'rust', 'sql', 'typescript', 'xml', 'yaml']);
 const loadedHighlightLanguages = new Map();
-let home = '', path = '', entries = [], selected = null, view = 'grid', past = [], future = [], editing = null;
+let home = '', path = '', entries = [], selected = null, view = 'grid', past = [], future = [], editing = null, reloadAfterSave = true;
 let showHidden = false, treeRoot = '', treeEntries = new Map(), expanded = new Set(['']), lastHeight = 262, savedPath = '';
 const folderSizes = new Map();
 const sizePending = new Set();
@@ -581,8 +596,9 @@ window.addEventListener('resize', () => {
   positionFileModal(bounds.left, bounds.top);
 });
 
-function openModal(title, content, save, { status = '', readOnly = false, onEdit = null, fileWindow = false, primaryLabel = '', danger = false } = {}) {
+function openModal(title, content, save, { status = '', readOnly = false, onEdit = null, fileWindow = false, primaryLabel = '', cancelLabel = '', danger = false, reload = true, compact = false } = {}) {
   modalWindow.classList.remove('file-modal');
+  modalWindow.classList.toggle('compact', compact);
   modalWindow.removeAttribute('style');
   editing = save;
   $('modalTitle').textContent = title;
@@ -593,7 +609,8 @@ function openModal(title, content, save, { status = '', readOnly = false, onEdit
   $('save').hidden = readOnly;
   $('save').textContent = primaryLabel || t('modal.save');
   $('save').classList.toggle('danger', danger);
-  $('cancel').textContent = readOnly ? t('modal.done') : t('modal.cancel');
+  $('cancel').textContent = cancelLabel || (readOnly ? t('modal.done') : t('modal.cancel'));
+  reloadAfterSave = reload;
   $('modal').hidden = false;
   if (fileWindow) {
     const bounds = modalWindow.getBoundingClientRect();
@@ -604,9 +621,15 @@ function openModal(title, content, save, { status = '', readOnly = false, onEdit
   $('modalBody').querySelector('input, textarea')?.focus();
 }
 function closeModal() { $('modal').hidden = true; }
+function openStarPrompt() {
+  openModal(t('star.title'), `<div class="star-prompt"><svg aria-hidden="true"><use href="#icon-star"/></svg><p class="modal-text">${escapeHtml(t('star.message'))}</p></div>`, () => {
+    window.open('https://github.com/onblog/dsh-file-terminal', '_blank', 'noopener,noreferrer');
+  }, { primaryLabel: t('star.confirm'), cancelLabel: t('star.cancel'), reload: false, compact: true });
+}
+$('starProject').onclick = openStarPrompt;
 $('cancel').onclick = closeModal;
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('modal').hidden) closeModal(); });
-$('save').onclick = async () => { try { await editing?.(); closeModal(); await load(path, false); } catch (error) { say(localizeError(error.status, error.message)); } };
+$('save').onclick = async () => { try { await editing?.(); closeModal(); if (reloadAfterSave) await load(path, false); } catch (error) { say(localizeError(error.status, error.message)); } };
 
 async function openFile(entry) {
   if (entry.isDir) { await load(entry.path); return; }
