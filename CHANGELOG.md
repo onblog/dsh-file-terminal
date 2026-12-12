@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.2.3] - 2026-12-12
+
+### Fixed
+
+- Mobile drawer layout now leaves the host's 48 px top strip uncovered so its native sidebar button stays visible above the page. The workbench starts at the main panel's content box, and the custom mobile opener is removed; desktop is unchanged.
+
 ## [1.2.2] - 2026-12-12
 
 ### Fixed
