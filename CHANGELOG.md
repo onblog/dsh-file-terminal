@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.2.2] - 2026-12-12
+
+### Fixed
+
+- Add the missing `viewBox` to the mobile sidebar glyph so it renders as the full panel icon instead of a clipped shape; match the host's icon weight.
+
 ## [1.2.1] - 2026-12-12
 
 ### Fixed
