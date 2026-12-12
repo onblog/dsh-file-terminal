@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-12
+
+### Fixed
+
+- Restore the sidebar opener on mobile: the persistent workbench overlay covered the frame's leading control, so the file page now renders a mobile-only opener that calls the host layout toggle. It stays hidden on desktop.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added

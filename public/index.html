@@ -46,6 +46,10 @@ svg.i { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor;
 .page-head h1 { margin: 0; font-size: 17px; font-weight: 600; }
 .page-head .sub { margin-left: 4px; color: var(--muted); font-size: 11px; }
 .head-spacer { flex: 1; }
+.mobile-sidebar { display: none; width: 28px; height: 28px; flex: none; align-items: center; justify-content: center; border-radius: 6px; color: var(--muted); margin-left: -6px; }
+.mobile-sidebar:hover { background: var(--hover); color: var(--text); }
+.mobile-sidebar svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 767px) { .mobile-sidebar { display: inline-flex; } }
 .star-btn { width: 30px; height: 30px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: var(--muted); }
 .star-btn:hover { background: var(--hover); }
 .star-btn svg { width: 26px; height: 26px; transform-origin: center; transition: transform .18s ease; filter: drop-shadow(0 1px 1px #0001); }
@@ -168,6 +172,10 @@ svg.i { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor;
 .mac-controls i:nth-child(3) { background: #28c840; }
 .mac-title { overflow: hidden; font-size: 12px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
 .mac-titlebar .head-spacer { flex: 1; }
+.mobile-sidebar { display: none; width: 28px; height: 28px; flex: none; align-items: center; justify-content: center; border-radius: 6px; color: var(--muted); margin-left: -6px; }
+.mobile-sidebar:hover { background: var(--hover); color: var(--text); }
+.mobile-sidebar svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 767px) { .mobile-sidebar { display: inline-flex; } }
 .modal-body { overflow: auto; padding: 16px; }
 .modal-body input, .modal-body textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); }
 .modal-body textarea { height: min(58vh, 520px); resize: vertical; font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 2; }
@@ -261,6 +269,7 @@ svg.i { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor;
 </defs></svg>
 <main class="workspace">
   <header class="page-head">
+    <button id="mobileSidebar" class="mobile-sidebar" type="button" data-i18n-title="sidebar.open" data-i18n-aria="sidebar.open"><svg aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
     <svg class="i" aria-hidden="true"><use href="#icon-folder"/></svg><h1 data-i18n="app.heading">文件</h1><span class="sub" data-i18n="app.subtitle">从用户目录开始，浏览你的文件。</span>
     <span class="head-spacer"></span>
     <button id="starProject" class="star-btn" type="button" data-i18n-title="star.action" data-i18n-aria="star.action"><svg aria-hidden="true"><use href="#icon-star"/></svg></button>
@@ -627,6 +636,7 @@ function openStarPrompt() {
   }, { primaryLabel: t('star.confirm'), cancelLabel: t('star.cancel'), reload: false, compact: true });
 }
 $('starProject').onclick = openStarPrompt;
+$('mobileSidebar').onclick = () => window.parent.postMessage({ source: 'dsh-file-terminal', type: 'sidebar' }, location.origin);
 $('cancel').onclick = closeModal;
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('modal').hidden) closeModal(); });
 $('save').onclick = async () => { try { await editing?.(); closeModal(); if (reloadAfterSave) await load(path, false); } catch (error) { say(localizeError(error.status, error.message)); } };
