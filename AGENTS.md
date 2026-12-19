@@ -4,7 +4,7 @@
 
 - `dsh-file-terminal` is a general-purpose file manager and terminal bundle for DeepSeek Harness. It installs and uninstalls as one bundle.
 - Keep it business-neutral: no product-specific workflows, no private hostnames, no credentials.
-- Use only public host extension points: `webServer.register` / `registerUpgrade`, `connection.requestRejection`, `slots`, `shellEnv`, `systemPrompt` and `subprocess`. Do not establish implicit dependencies on other plugins through slots, events, globals or shared files.
+- Use only public host extension points: `webServer.register` / `registerUpgrade` with their `auth` policy, `slots`, `shellEnv`, `systemPrompt` and `subprocess`. Do not establish implicit dependencies on other plugins through slots, events, globals or shared files.
 
 ## Code conventions
 
@@ -16,7 +16,7 @@
 
 ## Platforms
 
-- `package.json` declares `dsh.bundle.platforms: ["darwin", "linux", "win32"]` and `engines.dsh: ">=0.2.0-rc.2 <0.3.0"`. Keep all three platforms usable; do not narrow the declaration for convenience.
+- `package.json` declares `dsh.bundle.platforms: ["darwin", "linux", "win32"]` and `engines.dsh: "^0.3.0-rc.4"`. Keep all three platforms usable; do not narrow the declaration for convenience.
 - Keep platform differences in injectable pure functions: shell choice in `lib/shell.js`, file-name rules in `lib/files.js`, open flags in `lib/share.js`. Do not scatter `process.platform === ...` through business logic.
 - Do not add POSIX-only capabilities without a fallback (`O_NOFOLLOW`, `O_NONBLOCK`, the `-l` login flag). Keep rejecting Windows reserved device names and NTFS alternate data streams.
 - The terminal runs on the host `subprocess` service. Do not reintroduce a native dependency that requires an install-time build.

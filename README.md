@@ -8,7 +8,7 @@
 
 🇨🇳 <a href="README.zh-CN.md">中文</a> · 🇺🇸 English
 
-`dsh-file-terminal` on npm · DSH `>=0.2.0-rc.2 <0.3.0` · macOS / Linux / Windows · AGPL-3.0-only
+`dsh-file-terminal` on npm · DSH `^0.3.0-rc.4` · macOS / Linux / Windows · AGPL-3.0-only
 
 <img src="https://raw.githubusercontent.com/onblog/dsh-file-terminal/main/docs/images/workbench-en.png" alt="FileTerminal workbench: a file manager above an integrated terminal" width="900">
 
@@ -35,7 +35,7 @@
 
 | Item | Requirement |
 | --- | --- |
-| Host | DSH `>=0.2.0-rc.2 <0.3.0` (declared in `engines.dsh` and `dsh.engines.dsh`; tested on 0.2.0-rc.2, 0.2.1-rc.5 and 0.2.2-rc.5, later 0.2.x prereleases included) |
+| Host | DSH `^0.3.0-rc.4` (declared in `engines.dsh` and `dsh.engines.dsh`; tested on 0.3.0-rc.4, later 0.3.x releases included) |
 | Node.js | `>=20` |
 | Operating systems | macOS, Linux, Windows (`dsh.bundle.platforms`: `darwin`, `linux`, `win32`) |
 | Terminal | Uses the host `subprocess` service; the PTY implementation ships with DSH |
@@ -141,7 +141,7 @@ All routes live on the host's port. `/dsh-file-terminal/api/*` and the terminal 
 
 ## Security model
 
-- File API and terminal WebSocket reuse the host's `connection.requestRejection` login check. Callers cannot choose another root.
+- File API and terminal WebSocket use the Host WebServer's `auth: 'required'` policy; workbench pages, assets and read-only share links are explicitly anonymous. Callers cannot choose another root.
 - Every path is resolved with `realpath` and re-checked against the home directory. Writes use a temporary file plus atomic rename; reads and shares use `O_NOFOLLOW` where the platform supports it.
 - Share links reject hidden paths, private keys and common credential names. The rule is name-based: **review a file before sharing it**.
 - HTML and SVG shares run under a `sandbox allow-scripts` CSP, so scripts cannot reach the host origin.
@@ -168,7 +168,7 @@ scripts/
   verify.mjs   Pre-publish consistency check
 ```
 
-The plugin only uses public host extension points: `webServer.register` / `registerUpgrade`, `connection.requestRejection`, `slots`, `shellEnv`, `systemPrompt` and `subprocess`.
+The plugin only uses public host extension points: `webServer.register` / `registerUpgrade` (including their `auth` policy), `slots`, `shellEnv`, `systemPrompt` and `subprocess`.
 
 ## Development
 

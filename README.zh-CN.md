@@ -8,7 +8,7 @@
 
 🇨🇳 中文 · 🇺🇸 <a href="README.md">English</a>
 
-`dsh-file-terminal` · DSH `>=0.2.0-rc.2 <0.3.0` · macOS / Linux / Windows · AGPL-3.0-only
+`dsh-file-terminal` · DSH `^0.3.0-rc.4` · macOS / Linux / Windows · AGPL-3.0-only
 
 <img src="https://raw.githubusercontent.com/onblog/dsh-file-terminal/main/docs/images/workbench-zh.png" alt="FileTerminal 文件与终端：上方文件管理、下方终端" width="900">
 
@@ -35,7 +35,7 @@ dsh-file-terminal 在 DSH 侧栏加一个「文件」入口。打开后是一屏
 
 | 项目 | 要求 |
 | --- | --- |
-| 宿主 | DSH `>=0.2.0-rc.2 <0.3.0`（`engines.dsh` 与 `dsh.engines.dsh` 同时声明；已在 0.2.0-rc.2、0.2.1-rc.5、0.2.2-rc.5 实测，覆盖后续 0.2.x 预发布版） |
+| 宿主 | DSH `^0.3.0-rc.4`（`engines.dsh` 与 `dsh.engines.dsh` 同时声明；已在 0.3.0-rc.4 实测，覆盖后续 0.3.x 版本） |
 | Node.js | `>=20` |
 | 操作系统 | macOS、Linux、Windows（`dsh.bundle.platforms`：`darwin`、`linux`、`win32`） |
 | 终端 | 复用宿主 `subprocess` 服务，PTY 由 DSH 自带 |
@@ -141,7 +141,7 @@ node "$DSH_FILE_TERMINAL_CLI" share ~/workspace/report.md --json # 在宿主终�
 
 ## 安全边界
 
-- 文件接口与终端 WebSocket 复用宿主 `connection.requestRejection` 的登录校验，不接受客户端指定其他根目录。
+- 文件接口与终端 WebSocket 使用宿主 WebServer 的 `auth: 'required'` 策略；工作台页面、静态资源与只读文件链接显式匿名。不接受客户端指定其他根目录。
 - 所有路径都会解析真实路径并检查是否仍在用户目录内。写入使用临时文件 + 原子替换；读取与分享在平台支持时使用 `O_NOFOLLOW`。
 - 分享链接拒绝隐藏路径、私钥与常见凭据文件名。该规则按文件名拦截，无法识别内容中的秘密，**分享前仍需确认文件适合对外提供**。
 - HTML / SVG 分享使用 CSP `sandbox allow-scripts`，脚本拿不到宿主同源身份。
@@ -168,7 +168,7 @@ scripts/
   verify.mjs   发布前一致性自检
 ```
 
-插件只使用宿主公开扩展点：`webServer.register` / `registerUpgrade`、`connection.requestRejection`、`slots`、`shellEnv`、`systemPrompt`、`subprocess`。
+插件只使用宿主公开扩展点：`webServer.register` / `registerUpgrade`（含 `auth` 策略）、`slots`、`shellEnv`、`systemPrompt`、`subprocess`。
 
 ## 开发与测试
 

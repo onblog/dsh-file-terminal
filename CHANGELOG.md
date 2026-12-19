@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.2.4] - 2026-12-19
+
+### Fixed
+
+- Support DeepSeek Harness `^0.3.0-rc.4`: declare route auth policies directly on WebServer registrations (`required` for the file API and terminal WebSocket, `anonymous` for pages, assets and read-only share links) instead of calling the removed `connection.requestRejection`.
+- Resolve the advertised public URL through `ctx.get('webApp')` instead of the removed `ctx.root`, restoring the share CLI shell environment.
+
+### Changed
+
+- Require DSH `^0.3.0-rc.4` in `engines.dsh` and `dsh.engines.dsh`.
+
 ## [1.2.3] - 2026-12-12
 
 ### Fixed
