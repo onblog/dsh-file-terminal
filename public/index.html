@@ -9,29 +9,32 @@
 <style>
 :root {
   color-scheme: light;
-  --app: #f5f5f5;
-  --panel: #fff;
-  --bar: #fafafa;
-  --hover: #e9e9e9;
-  --text: #27282b;
-  --muted: #898b90;
-  --line: #e6e6e8;
+  --fallback-bg: #fff;
+  --fallback-bar: #fafafa;
+  --fallback-text: #27282b;
+  --fallback-muted: #898b90;
+  --fallback-line: #e6e6e8;
+  --panel: var(--dsw-alias-bg-base, var(--fallback-bg));
+  --bar: var(--dsw-specific-sidebar-fill, var(--fallback-bar));
+  --text: var(--dsw-alias-label-primary, var(--fallback-text));
+  --muted: var(--dsw-alias-label-secondary, var(--fallback-muted));
+  --line: var(--dsw-alias-border-l2, var(--fallback-line));
+  --hover: color-mix(in srgb, var(--dsw-alias-label-primary, var(--fallback-text)) 8%, var(--panel));
+  --app: color-mix(in srgb, var(--dsw-alias-label-primary, var(--fallback-text)) 4%, var(--panel));
   --selected: #e6efff;
-  --blue: #3275d5;
+  --blue: var(--dsw-alias-link, #3275d5);
   --nav-width: 220px;
   font: 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --app: #1c1c1c;
-  --panel: #222223;
-  --bar: #252526;
-  --hover: #323233;
-  --text: #ececee;
-  --muted: #8f9096;
-  --line: #353536;
+  --fallback-bg: #222223;
+  --fallback-bar: #252526;
+  --fallback-text: #ececee;
+  --fallback-muted: #8f9096;
+  --fallback-line: #353536;
   --selected: #273b57;
-  --blue: #6ba6f8;
+  --blue: var(--dsw-alias-link, #6ba6f8);
 }
 * { box-sizing: border-box; }
 body { margin: 0; height: 100dvh; min-height: 0; overflow: hidden; background: var(--panel); color: var(--text); }
@@ -306,6 +309,7 @@ svg.i { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor;
 </section></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="/dsh-file-terminal/i18n.js"></script>
+<script src="/dsh-file-terminal/host-theme.js"></script>
 <script src="/dsh-file-terminal/assets/highlight.js"></script>
 <script>
 const { t, apply: applyI18n, localizeError, lang } = window.DshFtI18n;
@@ -332,16 +336,17 @@ function savePreferences() {
 }
 
 function applyTheme() {
-  let hostDark = false;
-  try { hostDark = parent.document.body.hasAttribute('data-ds-dark-theme'); } catch {}
-  const dark = hostDark || matchMedia('(prefers-color-scheme: dark)').matches;
+  let hostDark = null;
+  try { if (parent !== window) hostDark = parent.document.body.hasAttribute('data-ds-dark-theme'); } catch {}
+  const dark = hostDark === null ? matchMedia('(prefers-color-scheme: dark)').matches : hostDark;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  window.DshHostTheme?.sync();
   $('highlight-light').disabled = dark;
   $('highlight-dark').disabled = !dark;
 }
 applyTheme();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
-try { new MutationObserver(applyTheme).observe(parent.document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] }); } catch {}
+try { new MutationObserver(applyTheme).observe(parent.document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme', 'style'] }); } catch {}
 
 async function call(endpoint, method = 'GET', data) {
   const url = api + '/' + endpoint + (method === 'GET' && data?.path !== undefined ? '?path=' + encodeURIComponent(data.path) : '');

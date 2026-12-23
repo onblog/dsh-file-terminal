@@ -86,6 +86,7 @@ test('registers DSH 0.3 route policies and resolves the advertised base URL with
     assert.equal(route('/dsh-file-terminal').auth, 'anonymous');
     assert.equal(route('/dsh-file-terminal/terminal').auth, 'anonymous');
     assert.equal(route('/dsh-file-terminal/i18n.js').auth, 'anonymous');
+    assert.equal(route('/dsh-file-terminal/host-theme.js').auth, 'anonymous');
     assert.equal(routes.filter((entry) => entry.path.startsWith('/dsh-file-terminal/assets/')).every((entry) => entry.auth === 'anonymous'), true);
     assert.equal(upgrades.length, 1);
     assert.equal(upgrades[0].auth, 'required');

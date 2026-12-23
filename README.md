@@ -27,6 +27,7 @@
 - **Extract archives**: zip, tar, tar.gz / tgz and single-file gz, into a sibling folder. Guards against path traversal, absolute paths and symlink entries; 5000 entries, 50 MB per file and 200 MB total; existing targets are never overwritten and partial output is removed on failure.
 - **Built-in terminal**: xterm.js front end over the host's PTY service. Multiple tabs, clear, expand/fold, draggable height. No native module is compiled at install time.
 - **Switch without reloading**: leave the panel for another sidebar page and come back — the folder, scroll position, open dialog and terminal session are exactly as you left them.
+- **Host theme**: the workbench and terminal use the active DSH background, surface, border, text and link tokens, including token overrides and light/dark switches.
 - **Read-only file links**: `dsh-file-terminal share <file>` or the **Link** action returns a login-free URL that reads the live file, supports `HEAD` and single-range `Range`, and previews text, images, HTML, PDF, audio and video.
 - **Agent hand-off**: the CLI path, home directory and public base URL are registered in the host shell environment and system prompt, so the agent can produce a file link when asked.
 - **Bilingual UI**: the panel and both pages follow the host language (Chinese / English); the CLI help follows `LANG`.

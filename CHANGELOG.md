@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.2.5] - 2026-12-23
+
+### Changed
+
+- Use the active DSH theme tokens for the workbench and terminal background, sidebars, borders, text and terminal surface. A same-origin bridge mirrors Host tokens into both iframe pages and follows theme or token-override changes; standalone mode keeps its fallbacks.
+- Follow the Host's resolved color scheme in the iframes instead of OR-ing the OS preference, so a Host light theme stays light when the OS is dark.
+
 ## [1.2.4] - 2026-12-19
 
 ### Fixed

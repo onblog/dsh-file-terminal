@@ -8,23 +8,28 @@
 <style>
 :root {
   color-scheme: light;
-  --panel: #fff;
-  --bar: #fafafa;
-  --text: #27282b;
-  --muted: #898b90;
-  --line: #e6e6e8;
-  --blue: #3275d5;
+  --fallback-bg: #fff;
+  --fallback-bar: #fafafa;
+  --fallback-text: #27282b;
+  --fallback-muted: #898b90;
+  --fallback-line: #e6e6e8;
+  --panel: var(--dsw-alias-bg-base, var(--fallback-bg));
+  --bar: var(--dsw-specific-sidebar-fill, var(--fallback-bar));
+  --text: var(--dsw-alias-label-primary, var(--fallback-text));
+  --muted: var(--dsw-alias-label-secondary, var(--fallback-muted));
+  --line: var(--dsw-alias-border-l2, var(--fallback-line));
+  --blue: var(--dsw-alias-link, #3275d5);
   --green: #26845c;
   font: 12px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
 }
 html[data-theme="dark"] {
   color-scheme: dark;
-  --panel: #202021;
-  --bar: #252526;
-  --text: #ececee;
-  --muted: #8f9096;
-  --line: #353536;
-  --blue: #6ba6f8;
+  --fallback-bg: #202021;
+  --fallback-bar: #252526;
+  --fallback-text: #ececee;
+  --fallback-muted: #8f9096;
+  --fallback-line: #353536;
+  --blue: var(--dsw-alias-link, #6ba6f8);
   --green: #7fc8a2;
 }
 * { box-sizing: border-box; }
@@ -101,6 +106,7 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   <footer class="term-status"><span id="statusPath">~</span><span id="statusEncoding">UTF-8</span><span id="statusState" data-i18n="terminal.state.connecting">正在连接…</span></footer>
 </section>
 <script src="/dsh-file-terminal/i18n.js"></script>
+<script src="/dsh-file-terminal/host-theme.js"></script>
 <script src="/dsh-file-terminal/assets/xterm.js"></script>
 <script src="/dsh-file-terminal/assets/addon-fit.js"></script>
 <script>
@@ -113,15 +119,22 @@ let expanded = false;
 let folded = false;
 
 function applyTheme() {
-  let dark = matchMedia('(prefers-color-scheme: dark)').matches;
-  try { dark = parent.document.body.hasAttribute('data-ds-dark-theme') || dark; } catch {}
+  let hostDark = null;
+  try { if (parent !== window) hostDark = parent.document.body.hasAttribute('data-ds-dark-theme'); } catch {}
+  const dark = hostDark === null ? matchMedia('(prefers-color-scheme: dark)').matches : hostDark;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  window.DshHostTheme?.sync();
   for (const session of sessions) session.terminal.options.theme = terminalTheme(dark);
 }
 function terminalTheme(dark) {
+  const read = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const background = read('--panel') || (dark ? '#202021' : '#fff');
+  const foreground = read('--text') || (dark ? '#ececee' : '#27282b');
+  const cursor = read('--blue') || (dark ? '#8ab4f8' : '#3275d5');
+  const muted = read('--muted') || (dark ? '#8f9096' : '#898b90');
   return dark
-    ? { background: '#202021', foreground: '#ececee', cursor: '#8ab4f8', selectionBackground: '#34465f', black: '#202021', red: '#ff6b6b', green: '#7fc8a2', yellow: '#e5c07b', blue: '#6ba6f8', magenta: '#c792ea', cyan: '#6bc5d2', white: '#d7dae0', brightBlack: '#8f9096', brightRed: '#ff8585', brightGreen: '#a2d9b8', brightYellow: '#f0d79b', brightBlue: '#8ab4f8', brightMagenta: '#d9a9f5', brightCyan: '#8bd9e2', brightWhite: '#fff' }
-    : { background: '#fff', foreground: '#27282b', cursor: '#3275d5', selectionBackground: '#c8dcfa', black: '#27282b', red: '#c84b51', green: '#26845c', yellow: '#a2732c', blue: '#3275d5', magenta: '#985bb5', cyan: '#238293', white: '#f2f2f2', brightBlack: '#898b90', brightRed: '#d75e63', brightGreen: '#328d68', brightYellow: '#b48336', brightBlue: '#4d85d8', brightMagenta: '#aa70c1', brightCyan: '#3294a4', brightWhite: '#fff' };
+    ? { background, foreground, cursor, selectionBackground: '#34465f', black: background, red: '#ff6b6b', green: '#7fc8a2', yellow: '#e5c07b', blue: '#6ba6f8', magenta: '#c792ea', cyan: '#6bc5d2', white: '#d7dae0', brightBlack: muted, brightRed: '#ff8585', brightGreen: '#a2d9b8', brightYellow: '#f0d79b', brightBlue: '#8ab4f8', brightMagenta: '#d9a9f5', brightCyan: '#8bd9e2', brightWhite: '#fff' }
+    : { background, foreground, cursor, selectionBackground: '#c8dcfa', black: foreground, red: '#c84b51', green: '#26845c', yellow: '#a2732c', blue: '#3275d5', magenta: '#985bb5', cyan: '#238293', white: '#f2f2f2', brightBlack: muted, brightRed: '#d75e63', brightGreen: '#328d68', brightYellow: '#b48336', brightBlue: '#4d85d8', brightMagenta: '#aa70c1', brightCyan: '#3294a4', brightWhite: '#fff' };
 }
 function post(type, data = {}) { parent.postMessage({ source: 'dsh-file-terminal-shell', type, ...data }, location.origin); }
 function send(session, message) {
@@ -303,7 +316,7 @@ function closeSession(id) {
 applyI18n(document);
 applyTheme();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
-try { new MutationObserver(applyTheme).observe(parent.document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] }); } catch {}
+try { new MutationObserver(applyTheme).observe(parent.document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme', 'style'] }); } catch {}
 $('newTerminal').onclick = startSession;
 $('clearTerminal').onclick = () => sessions.find(session => session.id === activeId)?.terminal.clear();
 $('expandTerminal').onclick = () => {
